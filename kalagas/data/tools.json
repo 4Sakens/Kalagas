@@ -180,7 +180,9 @@
     "macos-arm64": "https://github.com/LukeFZ/Il2CppInspectorRedux/releases/download/2026.2/Il2CppInspectorRedux.CLI-osx-arm64.zip",
     "windows-x64": "https://github.com/LukeFZ/Il2CppInspectorRedux/releases/download/2026.2/Il2CppInspectorRedux.CLI-win-x64.zip"
    },
-   "find": "Il2CppInspector.Redux.CLI"
+   "find": "Il2CppInspector.Redux.CLI",
+   "replaces": "djkaty/Il2CppInspector",
+   "note": "djkaty/Il2CppInspector has had no commits since November 2021; this fork continues it."
   },
   {
    "id": "il2cppdumper",
@@ -243,7 +245,7 @@
    "use": "Browse and export Unity assets in a GUI",
    "version": "0.20.0",
    "replaces": "Perfare/AssetStudio",
-   "note": "Perfare/AssetStudio has had no commits since June 2022; this fork is active.",
+   "note": "Perfare/AssetStudio (also found as UnityStudio) has had no commits since June 2022; this fork is active.",
    "requested": true
   },
   {
@@ -453,6 +455,424 @@
    "use": "LÖVE games in the browser",
    "version": "11.4.1",
    "npm": "love.js"
+  },
+  {
+   "id": "bytecode-viewer",
+   "name": "Bytecode Viewer",
+   "repo": "https://github.com/Konloch/bytecode-viewer",
+   "role": "dex",
+   "license": "GPL-3.0",
+   "kind": "manual",
+   "use": "Several Java decompilers side by side in one window"
+  },
+  {
+   "id": "apkid",
+   "name": "APKiD",
+   "repo": "https://github.com/rednaga/APKiD",
+   "role": "dex",
+   "license": "GPL-3.0 or commercial",
+   "kind": "pip",
+   "use": "Names the packer, protector or compiler behind an app",
+   "pip": "apkid",
+   "version": "3.2.0"
+  },
+  {
+   "id": "bundletool",
+   "name": "bundletool",
+   "repo": "https://github.com/google/bundletool",
+   "role": "dex",
+   "license": "Apache-2.0",
+   "kind": "manual",
+   "use": "Turns an AAB into APKs. Last commit December 2025"
+  },
+  {
+   "id": "unitydatatools",
+   "name": "UnityDataTools",
+   "repo": "https://github.com/Unity-Technologies/UnityDataTools",
+   "role": "unity",
+   "license": "Unity Companion License",
+   "kind": "manual",
+   "use": "Unity's own analyser for asset bundles: sizes, references and duplicates in a database"
+  },
+  {
+   "id": "uabe",
+   "name": "UABE",
+   "repo": "https://github.com/SeriousCache/UABE",
+   "role": "unity",
+   "license": "MIT-style, see repository",
+   "kind": "manual",
+   "use": "The original asset bundle editor. No commits since March 2023; prefer UABEANext"
+  },
+  {
+   "id": "il2cppinterop",
+   "name": "Il2CppInterop",
+   "repo": "https://github.com/BepInEx/Il2CppInterop",
+   "role": "unity",
+   "license": "LGPL-3.0",
+   "kind": "library",
+   "use": "Call IL2CPP game code from .NET mods"
+  },
+  {
+   "id": "cecil",
+   "name": "Mono.Cecil",
+   "repo": "https://github.com/jbevain/cecil",
+   "role": "unity",
+   "license": "MIT",
+   "kind": "library",
+   "use": "Read and edit .NET assemblies from code"
+  },
+  {
+   "id": "asmresolver",
+   "name": "AsmResolver",
+   "repo": "https://github.com/Washi1337/AsmResolver",
+   "role": "unity",
+   "license": "MIT",
+   "kind": "library",
+   "use": "Read and edit .NET assemblies, including damaged ones"
+  },
+  {
+   "id": "radare2",
+   "name": "radare2",
+   "repo": "https://github.com/radareorg/radare2",
+   "role": "native",
+   "license": "LGPL-3.0 and others",
+   "kind": "manual",
+   "use": "Scriptable disassembler for the terminal"
+  },
+  {
+   "id": "rizin",
+   "name": "Rizin",
+   "repo": "https://github.com/rizinorg/rizin",
+   "role": "native",
+   "license": "LGPL-3.0 and others",
+   "kind": "manual",
+   "use": "Scriptable disassembler, with a stable command set"
+  },
+  {
+   "id": "cutter",
+   "name": "Cutter",
+   "repo": "https://github.com/rizinorg/cutter",
+   "role": "native",
+   "license": "GPL-3.0",
+   "kind": "manual",
+   "use": "Graphical front end for Rizin, with Ghidra's decompiler"
+  },
+  {
+   "id": "lief",
+   "name": "LIEF",
+   "repo": "https://github.com/lief-project/LIEF",
+   "role": "native",
+   "license": "Apache-2.0",
+   "kind": "pip",
+   "use": "Read and change ELF, DEX and OAT files from Python",
+   "pip": "lief",
+   "version": "1.0.0"
+  },
+  {
+   "id": "retdec",
+   "name": "RetDec",
+   "repo": "https://github.com/avast/retdec",
+   "role": "native",
+   "license": "MIT",
+   "kind": "manual",
+   "use": "Machine code to C through LLVM. Rarely updated"
+  },
+  {
+   "id": "binja-api",
+   "name": "Binary Ninja API",
+   "repo": "https://github.com/Vector35/binaryninja-api",
+   "role": "native",
+   "license": "MIT (the program itself is paid)",
+   "kind": "library",
+   "use": "Scripts for the commercial Binary Ninja"
+  },
+  {
+   "id": "elfconv",
+   "name": "elfconv",
+   "repo": "https://github.com/yomaytk/elfconv",
+   "role": "native",
+   "license": "Apache-2.0",
+   "kind": "manual",
+   "use": "Whole ARM64 Linux programs to WebAssembly. For Android libraries with JNI and OpenGL, use `kalagas web lift`"
+  },
+  {
+   "id": "blender",
+   "name": "Blender",
+   "repo": "https://github.com/blender/blender",
+   "role": "assets",
+   "license": "GPL-3.0",
+   "kind": "manual",
+   "use": "Repair and convert 3D models; scriptable from Python"
+  },
+  {
+   "id": "assimp",
+   "name": "Assimp",
+   "repo": "https://github.com/assimp/assimp",
+   "role": "assets",
+   "license": "BSD-3-Clause",
+   "kind": "manual",
+   "use": "Convert between about 40 model formats"
+  },
+  {
+   "id": "fbx2gltf",
+   "name": "FBX2glTF",
+   "repo": "https://github.com/facebookincubator/FBX2glTF",
+   "role": "assets",
+   "license": "BSD-3-Clause",
+   "kind": "manual",
+   "use": "FBX to glTF. No commits since 2020; Blender is the safer choice"
+  },
+  {
+   "id": "gltf-transform",
+   "name": "glTF Transform",
+   "repo": "https://github.com/donmccurdy/glTF-Transform",
+   "role": "assets",
+   "license": "MIT",
+   "kind": "npm",
+   "use": "Shrink glTF models: duplicates, meshes and textures",
+   "npm": "@gltf-transform/cli"
+  },
+  {
+   "id": "meshoptimizer",
+   "name": "meshoptimizer",
+   "repo": "https://github.com/zeux/meshoptimizer",
+   "role": "assets",
+   "license": "MIT",
+   "kind": "npm",
+   "use": "Simplify and compress meshes with gltfpack",
+   "npm": "gltfpack"
+  },
+  {
+   "id": "ffmpeg",
+   "name": "FFmpeg",
+   "repo": "https://github.com/FFmpeg/FFmpeg",
+   "role": "assets",
+   "license": "LGPL-2.1 or GPL-2.0",
+   "kind": "manual",
+   "use": "Convert sound and video; used by `kalagas web optimize`",
+   "path": "ffmpeg"
+  },
+  {
+   "id": "imagemagick",
+   "name": "ImageMagick",
+   "repo": "https://github.com/ImageMagick/ImageMagick",
+   "role": "assets",
+   "license": "ImageMagick License",
+   "kind": "manual",
+   "use": "Convert and batch edit pictures"
+  },
+  {
+   "id": "ktx",
+   "name": "KTX-Software",
+   "repo": "https://github.com/KhronosGroup/KTX-Software",
+   "role": "assets",
+   "license": "Apache-2.0 and others",
+   "kind": "manual",
+   "use": "Make KTX2 textures that every GPU can use"
+  },
+  {
+   "id": "basisu",
+   "name": "Basis Universal",
+   "repo": "https://github.com/BinomialLLC/basis_universal",
+   "role": "assets",
+   "license": "Apache-2.0",
+   "kind": "manual",
+   "use": "One small texture file that turns into ASTC, ETC or BC on the device. Replaces Crunch"
+  },
+  {
+   "id": "crunch",
+   "name": "Crunch",
+   "repo": "https://github.com/BinomialLLC/crunch",
+   "role": "assets",
+   "license": "Public domain",
+   "kind": "manual",
+   "use": "Unpacks old .crn textures. Use Basis Universal for new work"
+  },
+  {
+   "id": "binaryen",
+   "name": "Binaryen (wasm-opt)",
+   "repo": "https://github.com/WebAssembly/binaryen",
+   "role": "web",
+   "license": "Apache-2.0",
+   "kind": "manual",
+   "use": "Shrinks WebAssembly; used by `kalagas web optimize`",
+   "path": "wasm-opt"
+  },
+  {
+   "id": "wabt",
+   "name": "WABT",
+   "repo": "https://github.com/WebAssembly/wabt",
+   "role": "web",
+   "license": "Apache-2.0",
+   "kind": "manual",
+   "use": "Read WebAssembly as text and check it"
+  },
+  {
+   "id": "wasi-sdk",
+   "name": "wasi-sdk",
+   "repo": "https://github.com/WebAssembly/wasi-sdk",
+   "role": "web",
+   "license": "Apache-2.0",
+   "kind": "manual",
+   "use": "C and C++ to WebAssembly without browser parts"
+  },
+  {
+   "id": "three",
+   "name": "three.js",
+   "repo": "https://github.com/mrdoob/three.js",
+   "role": "engine-web",
+   "license": "MIT",
+   "kind": "npm",
+   "use": "3D scenes; the usual choice for rebuilding a game by hand",
+   "npm": "three"
+  },
+  {
+   "id": "babylon",
+   "name": "Babylon.js",
+   "repo": "https://github.com/BabylonJS/Babylon.js",
+   "role": "engine-web",
+   "license": "Apache-2.0",
+   "kind": "npm",
+   "use": "3D engine with physics, animation and an inspector",
+   "npm": "@babylonjs/core"
+  },
+  {
+   "id": "playcanvas",
+   "name": "PlayCanvas",
+   "repo": "https://github.com/playcanvas/engine",
+   "role": "engine-web",
+   "license": "MIT",
+   "kind": "npm",
+   "use": "3D engine with an editor, close to how Unity works",
+   "npm": "playcanvas"
+  },
+  {
+   "id": "pixi",
+   "name": "PixiJS",
+   "repo": "https://github.com/pixijs/pixijs",
+   "role": "engine-web",
+   "license": "MIT",
+   "kind": "npm",
+   "use": "Fast 2D drawing",
+   "npm": "pixi.js"
+  },
+  {
+   "id": "godot",
+   "name": "Godot",
+   "repo": "https://github.com/godotengine/godot",
+   "role": "engine-web",
+   "license": "MIT",
+   "kind": "manual",
+   "use": "2D and 3D editor with a web export"
+  },
+  {
+   "id": "bevy",
+   "name": "Bevy",
+   "repo": "https://github.com/bevyengine/bevy",
+   "role": "engine-web",
+   "license": "MIT OR Apache-2.0",
+   "kind": "manual",
+   "use": "Rust engine that builds to WebAssembly"
+  },
+  {
+   "id": "capacitor",
+   "name": "Capacitor",
+   "repo": "https://github.com/ionic-team/capacitor",
+   "role": "replace",
+   "license": "MIT",
+   "kind": "npm",
+   "use": "One code base for web and Android; many plugins have web versions",
+   "npm": "@capacitor/core"
+  },
+  {
+   "id": "cordova",
+   "name": "Cordova",
+   "repo": "https://github.com/apache/cordova",
+   "role": "replace",
+   "license": "Apache-2.0",
+   "kind": "npm",
+   "use": "The older web-to-app wrapper",
+   "npm": "cordova"
+  },
+  {
+   "id": "tauri",
+   "name": "Tauri",
+   "repo": "https://github.com/tauri-apps/tauri",
+   "role": "replace",
+   "license": "MIT OR Apache-2.0",
+   "kind": "npm",
+   "use": "Package a finished web port as a small desktop or mobile app",
+   "npm": "@tauri-apps/cli"
+  },
+  {
+   "id": "pwabuilder",
+   "name": "PWABuilder",
+   "repo": "https://github.com/pwa-builder/PWABuilder",
+   "role": "replace",
+   "license": "MIT",
+   "kind": "manual",
+   "use": "Turns a web port into store packages"
+  },
+  {
+   "id": "localforage",
+   "name": "localForage",
+   "repo": "https://github.com/localForage/localForage",
+   "role": "replace",
+   "license": "Apache-2.0",
+   "kind": "npm",
+   "use": "Simple saves in IndexedDB. No commits since July 2024, but stable",
+   "npm": "localforage"
+  },
+  {
+   "id": "howler",
+   "name": "howler.js",
+   "repo": "https://github.com/goldfire/howler.js",
+   "role": "replace",
+   "license": "MIT",
+   "kind": "npm",
+   "use": "Simple web sound, with fallbacks for older browsers",
+   "npm": "howler"
+  },
+  {
+   "id": "playwright",
+   "name": "Playwright",
+   "repo": "https://github.com/microsoft/playwright",
+   "role": "test",
+   "license": "Apache-2.0",
+   "kind": "pip",
+   "use": "Drives a real browser; used by `kalagas web test`",
+   "pip": "playwright",
+   "version": "1.66.0"
+  },
+  {
+   "id": "puppeteer",
+   "name": "Puppeteer",
+   "repo": "https://github.com/puppeteer/puppeteer",
+   "role": "test",
+   "license": "Apache-2.0",
+   "kind": "npm",
+   "use": "Drives Chrome from Node.js",
+   "npm": "puppeteer"
+  },
+  {
+   "id": "lighthouse",
+   "name": "Lighthouse",
+   "repo": "https://github.com/GoogleChrome/lighthouse",
+   "role": "test",
+   "license": "Apache-2.0",
+   "kind": "npm",
+   "use": "Page speed and quality report",
+   "npm": "lighthouse"
+  },
+  {
+   "id": "sentry",
+   "name": "Sentry",
+   "repo": "https://github.com/getsentry/sentry-javascript",
+   "role": "test",
+   "license": "MIT",
+   "kind": "npm",
+   "use": "Collects errors from players after release",
+   "npm": "@sentry/browser"
   }
  ]
 }

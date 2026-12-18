@@ -2,6 +2,7 @@
 from __future__ import annotations
 
 import html
+import json
 import re
 import shutil
 from pathlib import Path
@@ -37,7 +38,27 @@ def web_root(names) -> str | None:
     return min(pages, key=lambda n: (n.count("/"), len(n))).rsplit("/", 1)[0] if pages else None
 
 
-def _html5(pkg: Package, out: Path) -> list[str]:
+def _icon(pkg: Package, out: Path) -> str | None:
+    """The app's launcher picture, for the loading screen and the home screen."""
+    found = [n for n in pkg.names() if re.search(r"^res/.*(ic_launcher|app_icon|/icon)[^/]*\.(png|webp)$", n)
+             and not re.search(r"(foreground|background|monochrome|round)", n)]
+    if not found:
+        return None
+    best = max(found, key=lambda n: pkg.entries[n][1].file_size)
+    name = "kalagas-icon" + Path(best).suffix
+    (out / name).write_bytes(pkg.read(best))
+    return name
+
+
+def _manifest(out: Path, title: str, icon: str | None):
+    data = {"name": title, "short_name": title[:24], "start_url": "./", "display": "fullscreen", "orientation": "any",
+            "background_color": "#000000", "theme_color": "#000000"}
+    if icon:
+        data["icons"] = [{"src": icon, "sizes": "any", "type": "image/" + icon.rsplit(".", 1)[1]}]
+    (out / "kalagas.webmanifest").write_text(json.dumps(data, indent=1, ensure_ascii=False), "utf-8")
+
+
+def _html5(pkg: Package, out: Path, title: str) -> list[str]:
     root = web_root(pkg.names())
     if not root:
         raise KalagasError("no index.html inside the app's assets")
@@ -52,7 +73,8 @@ def _html5(pkg: Package, out: Path) -> list[str]:
     # The app's bridge script does not exist in a browser. Point the tag at the stand-in, or add it.
     text, swapped = re.subn(r'(<script\b[^>]*\bsrc=["\'])[^"\']*(?:cordova|capacitor|phonegap)\.js(["\'])',
                             r"\1cordova-stub.js\2", text, flags=re.I)
-    head = f'{CONFIG}\n<script src="kalagas-runtime.js"></script>\n'
+    _manifest(out, title, _icon(pkg, out))
+    head = f'<link rel="manifest" href="kalagas.webmanifest">\n{CONFIG}\n<script src="kalagas-runtime.js"></script>\n'
     if not swapped:
         head += '<script src="cordova-stub.js"></script>\n'
     if not re.search(r'name=["\']viewport', text, re.I):
@@ -96,13 +118,18 @@ def scaffold(app, out, route=None, force=False) -> dict:
                   "GLES3": "ON" if (info["app"].get("gles") or "0") >= "3" else "OFF"}
         notes = []
         if route == "html5":
-            notes = _html5(pkg, out)
+            notes = _html5(pkg, out, title)
         elif route:
             if route != "flash":
                 _copy(route, out, values)
             if route == "native":
                 for f in RUNTIME:
                     shutil.copyfile(TEMPLATES / "common" / f, out / f)
+                icon = _icon(pkg, out)
+                _manifest(out, title, icon)
+                index = out / "index.html"
+                picture = f'<img src="{icon}" alt="" width="96" height="96">' if icon else ""
+                index.write_text(index.read_text("utf-8").replace("{{ICON}}", picture), "utf-8")
                 methods = jni.analyse(app)
                 if methods:
                     jni.stubs(methods, out / "src" / "jni_exports.c")

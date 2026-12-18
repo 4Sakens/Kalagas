@@ -8,7 +8,9 @@ Kalagas takes Android apps apart, translates them, rebuilds them, and can port t
 
 - Core code uses the Python standard library only. Optional packages are imported inside the function that needs them.
 - Engines live in `kalagas/data/engines.json`, tools in `kalagas/data/tools.json`. Most additions are data, not code. Pin exact versions and link GitHub releases.
-- After changing either file, run `python scripts/make_docs.py`.
+- After changing a data file, run `python scripts/make_docs.py`.
+- The recompiler is in `rust/`, and its C runtime in `kalagas/templates/lift/`. After changing either, run `python tests/lift/check_instructions.py`. Read `docs/LIFT.md` first.
+- Keep `docs/FEATURES.md` and `docs/STATUS.md` honest: "Done" means you tested it.
 - Every archive path goes through `package.safe_join`. Treat all app content as hostile input.
 - Raise `KalagasError` with a message that says what to do next.
 - Run `python -m unittest discover -s tests`. With Emscripten on PATH it also compiles and runs the JNI bridge.

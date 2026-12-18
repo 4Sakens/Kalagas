@@ -6,7 +6,8 @@ from pathlib import Path
 ROOT = Path(__file__).resolve().parent.parent
 DATA = ROOT / "kalagas" / "data"
 GROUPS = {"dex": "Java, smali and resources", "sign": "Signing", "unity": "Unity", "native": "Native code",
-          "engine": "Other engines", "web": "Web ports"}
+          "engine": "Other engines", "assets": "Models, textures, sound",
+          "web": "Web compilers and runtimes", "engine-web": "Web game engines", "replace": "Replacing Android features", "test": "Testing"}
 HOW = {"pip": "`kalagas tools install`", "jar": "`kalagas tools install`", "archive": "`kalagas tools install`",
        "binary": "`kalagas tools install`", "manual": "by hand", "library": "for developers", "reference": "used by a template or another tool",
        "dotnet": "`dotnet tool install`", "npm": "`npx`"}
@@ -37,8 +38,17 @@ def engines():
     return "\n".join(out) + "\n"
 
 
+def android():
+    d = json.loads((DATA / "android_apis.json").read_text("utf-8"))
+    out = ["# Android features on the web", "", "Made from `kalagas/data/android_apis.json`. `kalagas report APP` lists the ones an app uses.", "",
+           "| Feature | On the web |", "| --- | --- |"]
+    out += [f"| {g['name']} | {g['web']} |" for g in d["groups"]]
+    out += ["", "## Permissions", "", "| Permission | On the web |", "| --- | --- |"] + [f"| `{k}` | {v} |" for k, v in d["permissions"].items()]
+    return "\n".join(out) + "\n"
+
+
 stale = []
-for name, text in (("TOOLS.md", tools()), ("ENGINES.md", engines())):
+for name, text in (("TOOLS.md", tools()), ("ENGINES.md", engines()), ("ANDROID.md", android())):
     path = ROOT / "docs" / name
     if "--check" in sys.argv:
         if not path.is_file() or path.read_text("utf-8") != text:

@@ -23,7 +23,7 @@ Made from `kalagas/data/engines.json`. To support another engine, add an entry t
 | Ren'Py | moderate | Ren'Py has its own web target once the project is unpacked |
 | Solar2D / Corona | hard | Solar2D has an HTML5 target, but it needs readable Lua source |
 | Xamarin / .NET MAUI | hard | C# logic is recoverable and can move to Blazor; screens need rebuilding |
-| Native C/C++ game | very hard | Possible, and the hardest route. Check first whether the engine or game already has public source |
+| Native C/C++ game | hard | If one 64-bit ARM library holds the game, the experimental recompiler may run it as it is. Otherwise the code has to be rebuilt by hand. Check first for public source |
 | Java / Kotlin app | hard | Logic can go through TeaVM. Screens built with android.* must be rewritten for the browser |
 
 ## Unity (IL2CPP)
@@ -173,7 +173,8 @@ Text: Look for string tables in assets/; text inside .so files has fixed space
 
 In the way of a web port:
 
-- A .so cannot be loaded by a browser; its code must be rebuilt for WebAssembly
+- Threads, C++ exceptions and OpenSL ES sound do not work in lifted code yet
+- Games split over several libraries need more work
 
 ## Java / Kotlin app
 

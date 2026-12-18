@@ -2,7 +2,7 @@
 
 Take an Android app apart, understand it, translate it, rebuild it, or port it to the web. Made to be used by people and by AI agents.
 
-Kalagas works out what an app was made with, picks the right open-source tools for it, runs them, and tells you what came out and what to do next. The parts no existing tool covered are built in: translation checks, a JNI map, a web-port analyzer, and a working JNI bridge for the browser.
+Kalagas works out what an app was made with, picks the right open-source tools for it, runs them, and tells you what came out and what to do next. Several parts are built in: translation checks, a JNI map, a portability report, browser tests, and a Rust recompiler that can run an Android library's own ARM64 code in a browser.
 
 ## Try it
 
@@ -30,12 +30,15 @@ Open `work/REPORT.md` to see the result. `pip install .` gives you a plain `kala
 | --- | --- |
 | Know the engine, versions and protection | `kalagas identify APP` |
 | Get a plan with honest difficulty | `kalagas plan APP` |
+| Score how portable it is | `kalagas report APP -o report.html` |
+| See what changed between two builds | `kalagas compare OLD NEW` |
 | Decompile everything that fits | `kalagas decompile APP -o work` |
 | Map Java to native functions | `kalagas jni APP` |
 | Translate the text safely | `kalagas strings export`, `check`, `apply` |
 | Export or translate Unity assets | `kalagas unity export`, `text`, `apply` |
 | Make an installable APK | `kalagas build work/apktool -o rebuilt.apk` |
 | **Port it to the web (optional)** | `kalagas web scaffold APP -o web` |
+| **Run its native code in a browser (experimental)** | `kalagas web lift APP -o web` |
 | Check your computer | `kalagas doctor` |
 
 It opens APK, XAPK, APKS and APKM files. For AAB files it can identify the engine; convert them with bundletool to decompile.
@@ -52,7 +55,15 @@ It recognises Unity, Unreal, Godot, GameMaker, Cocos, libGDX, Defold, Flutter, R
 
 The page runtime unlocks sound, shows errors on screen for devices with no console (add `?debug`), and lets a keyboard drive touch-only games. `web audit` finds what will break on GitHub Pages or an iPad, and `web split` gets files past GitHub's 100 MB limit.
 
-A browser cannot run an APK or a `.so` file. Native games need their code rebuilt, and Unity IL2CPP games come back without most method bodies. `kalagas plan` tells you which case you have. See [docs/WEBPORT.md](docs/WEBPORT.md).
+A browser cannot run an APK or a `.so` file directly. Native games need their code lifted or rebuilt, and Unity IL2CPP games come back without most method bodies. `kalagas plan` tells you which case you have. See [docs/WEBPORT.md](docs/WEBPORT.md).
+
+### The recompiler
+
+`kalagas web lift` translates an app's ARM64 `.so` into C, and Emscripten turns that into WebAssembly. A small OpenGL test app runs in Chrome this way from its unmodified library, and so do real libraries such as libwebp and zstd. Larger games will run into limits: no threads, no C++ exceptions, and one library at a time. [docs/LIFT.md](docs/LIFT.md) has the details and the numbers.
+
+### Check and publish
+
+`web test` opens the build in a real browser and reports errors, speed and memory. `web optimize` makes a smaller copy. `web deploy` writes the GitHub Pages files.
 
 ## With an AI agent
 
@@ -68,7 +79,7 @@ Kalagas drives or recommends AssetRipper, UnityPy, Cpp2IL, Il2CppInspectorRedux,
 
 ## Status
 
-Version 0.1. [docs/STATUS.md](docs/STATUS.md) says what has been tested and what has not.
+Version 0.2. [docs/STATUS.md](docs/STATUS.md) says what has been tested and what has not, and [docs/FEATURES.md](docs/FEATURES.md) lists every feature.
 
 ## Use it fairly
 

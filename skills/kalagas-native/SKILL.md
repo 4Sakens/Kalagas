@@ -9,6 +9,7 @@ description: Understand and rebuild C or C++ code from an Android .so library wi
 python -m kalagas jni APP                       # Java methods and the functions behind them
 python -m kalagas jni APP --stubs exports.c     # the same, as C stubs with exact signatures
 python -m kalagas web symbols APP               # what the library calls from Android
+python -m kalagas web lift APP --scan           # how much the recompiler can translate
 ```
 
 1. Load the `arm64-v8a` library in Ghidra. Fall back to `armeabi-v7a`.

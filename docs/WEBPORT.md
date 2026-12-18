@@ -6,9 +6,9 @@ An APK holds code for Android's Java runtime and machine code for ARM processors
 
 1. **It already is web code.** Cordova, Construct, RPG Maker and similar games. Copy it out and fix paths.
 2. **The engine can export to web.** Godot, Unity, LÖVE, Ren'Py, libGDX. Recover the project, then build it again.
-3. **The code must be rebuilt.** Native C and C++. Decompile it, write it again, and compile with Emscripten.
+3. **The code must be rebuilt.** Native C and C++. Either the [recompiler](LIFT.md) translates the ARM64 library as it is, or you decompile it, write it again, and compile with Emscripten.
 
-Two tempting shortcuts do not help today. TeaVM, CheerpJ and JWebAssembly run ordinary Java, but none provides the `android.*` classes that apps depend on. Static recompilation, which turned several console games into native ports, has no ready-made ARM Android to browser tool that we found. It is a research project for a single game at a time.
+TeaVM, CheerpJ and JWebAssembly run ordinary Java, but none provides the `android.*` classes that apps depend on. [ANDROID.md](ANDROID.md) lists what to use instead.
 
 ## The native starter
 
@@ -16,7 +16,8 @@ Two tempting shortcuts do not help today. TeaVM, CheerpJ and JWebAssembly run or
 
 | File | What it does |
 | --- | --- |
-| `src/main.c` | Window, frame loop, touch, saves in `/save` |
+| `src/main.c` | Window, frame loop, touch, mouse, saves in `/save` |
+| `src/hooks.c` | The place to connect the game: start, resize, frame, touch |
 | `src/kalagas_jni.c`, `include/jni.h` | The JNI calls games commonly use, in C and C++ syntax. Java calls go to JavaScript |
 | `src/android_shim.c` | Android log, asset manager and system properties |
 | `src/jni_exports.c` | A stub for every native method in this app, with its exact signature |
@@ -61,3 +62,13 @@ The bridge works at source level and on the main thread. It does not load `.so` 
 - A tab that uses too much memory is closed without an error. The starter caps memory at 1 GB.
 - PVRTC, ETC and ASTC textures may work, depending on the device. DDS does not.
 - The address `?debug` puts the full log on the page.
+
+## Check and publish
+
+```
+kalagas web test web/site --device ipad -o result     # errors, speed, memory, picture
+kalagas web optimize web/site -o smaller --m4a        # smaller pictures, sound and code
+kalagas web deploy web/site                           # writes a GitHub Pages workflow
+```
+
+`web test --script steps.json` plays a fixed sequence, for example `[{"tap": [0.5, 0.8]}, {"wait": 2}, {"expect": "Module.calledRun"}]`. Positions are fractions of the window. Add `--baseline result/screen.png` later to catch visual changes. The iPad setting copies the screen size and touch, not Safari or the hardware.

@@ -1,5 +1,5 @@
 """Kalagas: take an Android app apart, understand it, translate it, rebuild it, or port it."""
-__version__ = "0.1.0"
+__version__ = "0.2.0"
 
 
 class KalagasError(Exception):

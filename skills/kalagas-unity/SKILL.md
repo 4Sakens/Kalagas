@@ -36,3 +36,4 @@ If one IL2CPP tool rejects the metadata version, try the others in this order: I
 - Shaders usually come back as stand-ins. Pink objects mean a shader needs writing again.
 - Fonts, physics layers and tags need checking by hand.
 - `python -m kalagas unity export work/raw/assets/bin/Data -o art` exports art without a Unity project.
+- `python -m kalagas unity inspect work/raw/assets/bin/Data` lists missing scripts, broken references and which files depend on which.

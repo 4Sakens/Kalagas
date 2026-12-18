@@ -29,6 +29,20 @@ def cmd_plan(a):
     out(a, p, render_plan(p))
 
 
+def cmd_report(a):
+    from . import report
+    r = report.analyse(a.app)
+    if a.out:
+        log(f"wrote {report.write(r, a.out)}")
+    out(a, r, report.to_markdown(r))
+
+
+def cmd_compare(a):
+    from .compare import compare, render
+    r = compare(a.before, a.after)
+    out(a, r, render(r))
+
+
 def cmd_jni(a):
     from .web import jni
     methods = jni.analyse(a.app)
@@ -74,6 +88,9 @@ def cmd_unity(a):
     if a.action == "export":
         r = unity.export(a.source, a.out, force=a.force)
         out(a, r, ", ".join(f"{v} {k}" for k, v in r["exported"].items()) + f"; {r['failed']} failed")
+    elif a.action == "inspect":
+        r = unity.inspect(a.source)
+        out(a, r, unity.render_inspect(r))
     elif a.action == "text":
         n = unity.text_export(a.source, a.out)
         out(a, {"texts": n}, f"{n} text assets written to {a.out}")
@@ -126,6 +143,21 @@ def cmd_web(a):
             r = lift.lift(a.app, a.out, a.lib, a.force, log)
             out(a, r, f"lifted port in {r['folder']}\n" + "\n".join("  - " + n for n in r["notes"])
                 + "\n\nBuild it: emcmake cmake -B build && cmake --build build -j4")
+    elif a.action == "test":
+        from .web import play
+        r = play.play(a.folder, a.seconds, a.script, a.device, a.out, a.baseline, a.isolate)
+        out(a, r, play.render(r))
+        return 0 if r["ok"] else 1
+    elif a.action == "optimize":
+        from .package import human
+        from .web.optimize import optimize
+        r = optimize(a.folder, a.out, a.quality, a.max_side, a.audio_kbps, a.m4a, a.force)
+        out(a, r, f"{human(r['before'])} to {human(r['after'])} in {a.out}\n" + "\n".join(f"  {k}: {human(v)} saved" for k, v in r["saved"].items())
+            + "".join(f"\n  - {n}" for n in r["notes"]))
+    elif a.action == "deploy":
+        from .web.deploy import deploy
+        made = deploy(a.folder, a.repo, a.host)
+        out(a, made, "\n".join(f"wrote {m}" for m in made) + "\nNothing was published. Commit and push when you are ready.")
     elif a.action == "audit":
         r = site.audit(a.folder)
         text = "\n".join(f"{p['level']:<8} {p['file'] or '(site)'}: {p['problem']}" for p in r["problems"])
@@ -169,6 +201,12 @@ def parser():
 
     add(sub, "identify", cmd_identify, "engine, versions, CPU types, protection").add_argument("app")
     add(sub, "plan", cmd_plan, "what to do with this app, step by step").add_argument("app")
+    c = add(sub, "report", cmd_report, "portability score, Android features to replace, missing parts")
+    c.add_argument("app")
+    c.add_argument("-o", "--out", help="also write a .html, .md or .json file")
+    c = add(sub, "compare", cmd_compare, "what changed between two builds")
+    c.add_argument("before")
+    c.add_argument("after")
     c = add(sub, "decompile", cmd_decompile, "run every decompiler that fits, and write REPORT.md")
     c.add_argument("app")
     c.add_argument("-o", "--out", default="work")
@@ -203,6 +241,8 @@ def parser():
     c.add_argument("source")
     c.add_argument("-o", "--out", default="unity-assets")
     c.add_argument("--force", action="store_true")
+    c = act("inspect", "what is inside, what depends on what, and what is missing or broken")
+    c.add_argument("source")
     c = act("text", "write text assets to a JSON file")
     c.add_argument("source")
     c.add_argument("-o", "--out", default="unity-text.json")
@@ -231,6 +271,26 @@ def parser():
     c.add_argument("--port", type=int, default=8080)
     c.add_argument("--lan", action="store_true", help="let other devices on your network connect")
     c.add_argument("--no-isolation", action="store_true", help="leave out COOP/COEP, like GitHub Pages does")
+    c = act("test", "open the build in a real browser: errors, speed, memory, picture (needs Playwright)")
+    c.add_argument("folder", nargs="?", default=".")
+    c.add_argument("--seconds", type=float, default=8)
+    c.add_argument("--script", help='JSON steps, such as [{"tap": [0.5, 0.5]}, {"wait": 2}, {"key": "Space", "ms": 500}]')
+    c.add_argument("--device", choices=("desktop", "ipad", "phone"), default="desktop", help="screen size and touch only, not real hardware")
+    c.add_argument("--isolate", action="store_true", help="send COOP and COEP headers")
+    c.add_argument("--baseline", help="an earlier screen.png that this run should look like")
+    c.add_argument("-o", "--out", help="folder for screen.png and result.json")
+    c = act("optimize", "write a smaller copy: pictures, sound and WebAssembly")
+    c.add_argument("folder")
+    c.add_argument("-o", "--out", required=True)
+    c.add_argument("--quality", type=int, default=85, help="for JPEG and WebP")
+    c.add_argument("--max-side", type=int, help="shrink pictures larger than this many pixels")
+    c.add_argument("--audio-kbps", type=int, help="re-encode sound at this rate")
+    c.add_argument("--m4a", action="store_true", help="turn .ogg into .m4a for older iPads")
+    c.add_argument("--force", action="store_true")
+    c = act("deploy", "write the GitHub Pages workflow or Netlify headers; publishes nothing")
+    c.add_argument("folder")
+    c.add_argument("--repo", default=".", help="the repository folder")
+    c.add_argument("--host", choices=("pages", "netlify"), default="pages")
     c = act("audit", "find what will break on a real host or an iPad")
     c.add_argument("folder", nargs="?", default=".")
     c = act("split", "cut files that are too large for GitHub")

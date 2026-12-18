@@ -28,6 +28,8 @@ def tool(name, desc, props=None, required=(), read_only=True):
 TOOLS = [
     tool("identify", "Start here. Engine, versions, CPU types and protection of an APK, XAPK, APKS, APKM or AAB.", {"app": S}, ["app"]),
     tool("plan", "Steps to decompile, translate, rebuild and web-port this app, with honest difficulty and blockers.", {"app": S}, ["app"]),
+    tool("report", "Portability score with reasons, Android features to replace, permissions, missing libraries, shaders, audio and textures.", {"app": S}, ["app"]),
+    tool("compare", "What changed between two builds of an app.", {"before": S, "after": S}, ["before", "after"]),
     tool("tools_status", "Which decompilers are installed. Missing ones must be installed by the person with the CLI."),
     tool("decompile", "Run every decompiler that fits. Can take minutes. Read REPORT.md in the output folder afterwards.",
          {"app": S, "out": S, "only": {"type": "array", "items": {"enum": ["raw", "resources", "java", "engine"]}}}, ["app", "out"], False),
@@ -42,6 +44,11 @@ TOOLS = [
     tool("web_symbols", "Which native calls a browser can handle, which need a replacement, and which are blocked.", {"app": S}, ["app"]),
     tool("web_scaffold", "Create a web port starter that fits the engine. Read PORTING.md in the result.",
          {"app": S, "out": S, "route": {"enum": ["html5", "native", "unity", "godot", "libgdx", "java", "flash"]}}, ["app", "out"], False),
+    tool("web_lift_scan", "How much of the app's ARM64 code the recompiler can turn into WebAssembly, and which imports are missing.", {"app": S}, ["app"]),
+    tool("web_lift", "Experimental: recompile the app's ARM64 library into a browser port. Read PORTING.md in the result.",
+         {"app": S, "out": S, "lib": S}, ["app", "out"], False),
+    tool("web_test", "Open a web build in a real browser and report errors, speed, memory and a screenshot.",
+         {"folder": S, "out": S, "seconds": {"type": "number", "minimum": 0, "maximum": 120}, "script": S}, ["folder", "out"], False),
     tool("web_audit", "Find what will break in a web build on GitHub Pages or an iPad.", {"folder": S}, ["folder"]),
 ]
 
@@ -64,6 +71,21 @@ class Server:
             return ident.identify(P(a["app"]))
         if name == "plan":
             return ident.plan(ident.identify(P(a["app"])), a["app"])
+        if name == "report":
+            from . import report
+            return report.to_markdown(report.analyse(P(a["app"])))
+        if name == "compare":
+            from . import compare
+            return compare.render(compare.compare(P(a["before"]), P(a["after"])))
+        if name == "web_lift_scan":
+            from .web import lift
+            return lift.render_scan(lift.scan(P(a["app"]), lambda m: None))
+        if name == "web_lift":
+            from .web import lift
+            return lift.lift(P(a["app"]), P(a["out"]), a.get("lib"), log=lambda m: None)
+        if name == "web_test":
+            from .web import play
+            return play.render(play.play(P(a["folder"]), a.get("seconds", 8), P(a["script"]) if a.get("script") else None, out=P(a["out"])))
         if name == "tools_status":
             from . import tools
             return [{"id": t["id"], "use": t["use"], "installed": tools.installed(t),

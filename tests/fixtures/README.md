@@ -1,6 +1,9 @@
-`hello.apk` is an original app made for these tests. It contains no third-party code.
+`hello.apk` and `spin.apk` are original apps made for these tests. They contain no third-party code.
 
-Rebuild it after editing `hello/`:
+- `hello.apk`: text, resources and a tiny library, for reading and translating.
+- `spin.apk`: draws with OpenGL ES through JNI, for the recompiler.
+
+After editing `spin/`, run `sh build.sh /path/to/apktool.jar`. After editing `hello/`:
 
 ```
 cd hello

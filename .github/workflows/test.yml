@@ -26,5 +26,29 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v5
-      - run: sudo apt-get update && sudo apt-get install -y --no-install-recommends emscripten cmake
-      - run: python3 -m unittest discover -s tests -p test_web.py -v
+      - run: |
+          sudo apt-get update
+          sudo apt-get install -y --no-install-recommends emscripten cmake clang lld llvm qemu-user libc6-dev-arm64-cross
+          pip install --break-system-packages playwright pillow
+      - run: cargo build --release
+        working-directory: rust
+      - name: Compare every instruction with an emulator
+        run: python3 tests/lift/check_instructions.py --per 4 --seed ${{ github.run_number }}
+      - run: python3 -m unittest discover -s tests -v
+  rust:
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v5
+      - run: cargo fmt --check && cargo clippy --release -- -D warnings && cargo build --release
+        working-directory: rust
+        shell: bash
+      - uses: actions/upload-artifact@v4
+        with:
+          name: kalagas-lift-${{ matrix.os }}
+          path: |
+            rust/target/release/kalagas-lift
+            rust/target/release/kalagas-lift.exe

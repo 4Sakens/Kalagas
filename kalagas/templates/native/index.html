@@ -6,13 +6,15 @@
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="mobile-web-app-capable" content="yes">
 <link rel="icon" href="data:,">
+<link rel="manifest" href="kalagas.webmanifest">
 <title>{{TITLE}}</title>
 <style>
   html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; }
   canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none;
            touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
-  #loading { position: fixed; inset: auto 0 12%; text-align: center; color: #ddd; font: 15px system-ui, sans-serif; pointer-events: none; }
-  #loading progress { display: block; width: min(60vw, 320px); margin: 10px auto 0; }
+  #loading { position: fixed; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 14px; color: #ddd; font: 15px system-ui, sans-serif; pointer-events: none; }
+  #loading img { border-radius: 20px; object-fit: contain; }
+  #loading progress { width: min(60vw, 320px); }
 </style>
 <script>
   // isolate: true only if you build with -pthread. keys: see kalagas-runtime.js.
@@ -22,7 +24,7 @@
 </head>
 <body>
 <canvas id="canvas" tabindex="0" aria-label="{{TITLE}}"></canvas>
-<div id="loading"><span>Loading</span><progress max="1" value="0"></progress></div>
+<div id="loading">{{ICON}}<span>Loading</span><progress max="1" value="0"></progress></div>
 <script>
   const bar = document.querySelector("#loading progress");
   var Module = {

@@ -88,10 +88,9 @@ def main():
             words.append(w)
         shapes, missing = collections.defaultdict(list), collections.Counter()
         texts = disassemble(words, tmp)
-        assert len(texts) == len(words), (len(texts), len(words))
         (tmp / "all.txt").write_text("\n".join(f"{w:08x}" for w in words))
         unknown = {int(x, 16) for x in subprocess.run([LIFTER, "words", tmp / "all.txt", tmp / "all.c"], check=True, capture_output=True, text=True).stdout.split()}
-        for w, text in zip(words, texts):
+        for w, text in zip(words, texts, strict=True):
             if text.startswith("<unknown>") or not text:
                 continue
             name = text.split()[0]
@@ -180,7 +179,7 @@ t\\n:
         subprocess.run(["clang", "--target=aarch64-linux-gnu", "-O1", "-ffreestanding", "-fno-builtin", "-fno-stack-protector", "-nostdlib", "-nostdinc",
                         f"-I{HERE / 'bare'}", "-isystem", subprocess.run(["clang", "-print-resource-dir"], capture_output=True, text=True).stdout.strip() + "/include",
                         "-static", "-fuse-ld=lld", *inc, HERE / "arm.c", tmp / "meta.c", tmp / "arm.s", "-o", tmp / "arm"], check=True)
-        names = {f"{w:08x}": t for w, t in zip(words, texts)}
+        names = {f"{w:08x}": t for w, t in zip(words, texts, strict=True)}
         with open(tmp / "want.bin", "wb") as f:
             ran = subprocess.run([shutil.which("qemu-aarch64") or "qemu-aarch64-static", "-cpu", "max", tmp / "arm"], stdout=f, timeout=200)
         if ran.returncode:

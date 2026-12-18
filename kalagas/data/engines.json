@@ -232,6 +232,7 @@
     "effort": 4,
     "outcome": "Lua games can move to another Lua runtime. C++ games need decompiling first",
     "steps": [
+     "kalagas web lift {app} --scan",
      "kalagas web symbols {app}",
      "Decompile the game layer in Ghidra; take Cocos2d-x itself from its public source",
      "kalagas web scaffold {app} -o web"
@@ -638,19 +639,21 @@
    "notes": [],
    "web": {
     "route": "native",
-    "effort": 5,
-    "outcome": "Possible, and the hardest route. Check first whether the engine or game already has public source",
+    "effort": 4,
+    "outcome": "If one 64-bit ARM library holds the game, the experimental recompiler may run it as it is. Otherwise the code has to be rebuilt by hand. Check first for public source",
     "steps": [
-     "kalagas web symbols {app}",
-     "kalagas web scaffold {app} -o web",
-     "Decompile in Ghidra, then replace the stubs in web/src/jni_exports.c with rebuilt C or C++"
+     "kalagas web lift {app} --scan",
+     "kalagas web lift {app} -o web",
+     "Follow web/PORTING.md and fill in what the log says is missing",
+     "If that fails: kalagas web scaffold {app} -o web --force, then rebuild the code from Ghidra"
     ],
     "needs": [
      "Emscripten",
-     "Ghidra"
+     "Rust"
     ],
     "blockers": [
-     "A .so cannot be loaded by a browser; its code must be rebuilt for WebAssembly"
+     "Threads, C++ exceptions and OpenSL ES sound do not work in lifted code yet",
+     "Games split over several libraries need more work"
     ]
    }
   },

@@ -34,6 +34,11 @@ class Dex:
     def type(self, i):
         return self.string(struct.unpack_from("<I", self.b, self.o_type + 4 * i)[0])
 
+    def types(self):
+        """Every type the code mentions, including Android's own."""
+        for i in range(self.n_type):
+            yield self.type(i)
+
     def classes(self):
         for i in range(self.n_cls):
             yield self.type(struct.unpack_from("<I", self.b, self.o_cls + 32 * i)[0])

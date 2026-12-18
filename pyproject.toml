@@ -4,7 +4,7 @@ build-backend = "setuptools.build_meta"
 
 [project]
 name = "kalagas"
-version = "0.1.0"
+version = "0.2.0"
 description = "Take an Android app apart, understand it, translate it, rebuild it, or port it to the web"
 readme = "README.md"
 requires-python = ">=3.10"
@@ -15,6 +15,7 @@ dependencies = []
 unity = ["UnityPy==1.25.4"]
 react-native = ["hermes-dec==0.1.8"]
 analysis = ["androguard==4.1.4"]
+web = ["playwright==1.66.0", "pillow"]
 
 [project.scripts]
 kalagas = "kalagas.cli:main"

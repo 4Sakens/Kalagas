@@ -1,0 +1,31 @@
+{
+ "schema": 1,
+ "groups": [
+  {"id": "billing", "name": "In-app purchases", "match": ["Lcom/android/billingclient/", "Lcom/android/vending/billing/", "Lcom/amazon/device/iap/"], "web": "Google Play Billing does not exist on the web. If you own the app, sell through a web payment provider such as Stripe and check purchases on your own server. Never unlock paid items just because the billing call fails", "cost": 4},
+  {"id": "licensing", "name": "Licence or integrity checks", "match": ["Lcom/google/android/vending/licensing/", "Lcom/google/android/play/core/integrity/", "Lcom/pairip/"], "web": "These protect the app. Kalagas does not remove them; build from your own source or ask the owner", "cost": 10},
+  {"id": "ads", "name": "Ads", "match": ["Lcom/google/android/gms/ads/", "Lcom/unity3d/ads/", "Lcom/applovin/", "Lcom/ironsource/", "Lcom/facebook/ads/", "Lcom/vungle/", "Lcom/chartboost/"], "web": "Mobile ad SDKs do not run in a browser. Use a web ad product, or leave ads out of your port", "cost": 1},
+  {"id": "playgames", "name": "Play Games, sign-in", "match": ["Lcom/google/android/gms/games/", "Lcom/google/android/gms/auth/"], "web": "Use a web sign-in library and your own leaderboard service, or keep scores on the device", "cost": 3},
+  {"id": "firebase", "name": "Firebase", "match": ["Lcom/google/firebase/"], "web": "Firebase has a web SDK with the same services; add a web app to the project", "cost": 2},
+  {"id": "sound", "name": "Sound playback", "match": ["Landroid/media/MediaPlayer;", "Landroid/media/SoundPool;", "Landroid/media/AudioTrack;", "Lcom/google/android/exoplayer2/", "Landroidx/media3/"], "web": "Web Audio, or howler.js for a simple interface. Sound can only start after the first touch", "cost": 1},
+  {"id": "touch", "name": "Touch, keys and controllers", "match": ["Landroid/view/MotionEvent;", "Landroid/view/KeyEvent;", "Landroid/view/InputDevice;"], "web": "Pointer, keyboard and Gamepad events. The Kalagas runtime can map keys to touches", "cost": 0},
+  {"id": "saves", "name": "Saved settings and files", "match": ["Landroid/content/SharedPreferences;", "Landroid/database/sqlite/", "Landroidx/room/"], "web": "localStorage for settings, IndexedDB for files (localForage helps), sql.js for SQLite. Native ports write to /save", "cost": 1},
+  {"id": "network", "name": "Networking", "match": ["Ljava/net/HttpURLConnection;", "Lokhttp3/", "Lretrofit2/", "Lcom/android/volley/"], "web": "fetch. The server must allow your site through CORS", "cost": 1},
+  {"id": "sockets", "name": "Raw sockets and multiplayer", "match": ["Ljava/net/Socket;", "Ljava/net/DatagramSocket;", "Ljava/nio/channels/SocketChannel;"], "web": "WebSocket or WebRTC. The server side has to change too", "cost": 4},
+  {"id": "sensors", "name": "Motion sensors", "match": ["Landroid/hardware/SensorManager;"], "web": "DeviceMotion and DeviceOrientation events. iPads ask for permission after a tap. Offer touch controls as well", "cost": 1},
+  {"id": "vibration", "name": "Vibration", "match": ["Landroid/os/Vibrator;", "Landroid/os/VibrationEffect;"], "web": "navigator.vibrate where it exists. iPhone and iPad browsers do not have it", "cost": 0},
+  {"id": "camera", "name": "Camera and microphone", "match": ["Landroid/hardware/Camera;", "Landroid/hardware/camera2/", "Landroidx/camera/", "Landroid/media/AudioRecord;", "Landroid/media/MediaRecorder;"], "web": "getUserMedia, over https, with the player's permission", "cost": 2},
+  {"id": "location", "name": "Location", "match": ["Landroid/location/", "Lcom/google/android/gms/location/"], "web": "navigator.geolocation, over https, with permission", "cost": 1},
+  {"id": "notifications", "name": "Notifications and background work", "match": ["Landroid/app/NotificationManager;", "Landroid/app/job/", "Landroidx/work/", "Landroid/app/AlarmManager;"], "web": "Web Push for installed web apps. A page cannot keep working in the background", "cost": 2},
+  {"id": "webview", "name": "Web views", "match": ["Landroid/webkit/WebView;"], "web": "An iframe, or a link. Pages that forbid framing will not show", "cost": 1},
+  {"id": "bluetooth", "name": "Bluetooth, NFC and USB", "match": ["Landroid/bluetooth/", "Landroid/nfc/", "Landroid/hardware/usb/"], "web": "Web Bluetooth and WebUSB exist only in some browsers, and not on iPad", "cost": 4},
+  {"id": "drm", "name": "Protected media", "match": ["Landroid/media/MediaDrm;"], "web": "Needs the rights holder's own web player", "cost": 6},
+  {"id": "codeloading", "name": "Code loaded at run time", "match": ["Ldalvik/system/DexClassLoader;", "Ldalvik/system/InMemoryDexClassLoader;"], "web": "Part of the code may not be inside this package", "cost": 4}
+ ],
+ "permissions": {
+  "INTERNET": "nothing needed", "ACCESS_NETWORK_STATE": "navigator.onLine", "VIBRATE": "navigator.vibrate; not on iPad", "WAKE_LOCK": "Screen Wake Lock API",
+  "CAMERA": "getUserMedia", "RECORD_AUDIO": "getUserMedia", "ACCESS_FINE_LOCATION": "navigator.geolocation", "ACCESS_COARSE_LOCATION": "navigator.geolocation",
+  "READ_EXTERNAL_STORAGE": "a file picker", "WRITE_EXTERNAL_STORAGE": "a download", "READ_MEDIA_IMAGES": "a file picker", "POST_NOTIFICATIONS": "Web Push",
+  "BILLING": "a web payment provider", "AD_ID": "leave it out", "FOREGROUND_SERVICE": "not possible in a page", "RECEIVE_BOOT_COMPLETED": "not possible in a page",
+  "BLUETOOTH_CONNECT": "Web Bluetooth in some browsers", "READ_CONTACTS": "Contact Picker in some browsers", "CHECK_LICENSE": "not portable: a licence check"
+ }
+}
