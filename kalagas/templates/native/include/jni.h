@@ -198,6 +198,9 @@ JavaVM *kalagas_jni_vm(void);
 void kalagas_jni_frame_end(void);
 /* A function given to RegisterNatives, or NULL. */
 void *kalagas_jni_native(const char *class_name, const char *name, const char *signature);
+/* The signature behind a method id, and how many arguments a signature has. */
+const char *kalagas_jni_signature(jmethodID id);
+int kalagas_jni_arg_count(const char *signature);
 #ifdef __cplusplus
 }
 

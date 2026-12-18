@@ -15,4 +15,5 @@ __pycache__/
 *.obb
 *.keystore
 *.jks
-!tests/fixtures/hello.apk
+!tests/fixtures/*.apk
+/rust/target/

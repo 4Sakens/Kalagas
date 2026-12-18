@@ -202,6 +202,12 @@ static const char *next_type(const char *p) { /* past one type in a signature */
     if (*p == 'L') while (*p && *p != ';') p++;
     return *p ? p + 1 : p;
 }
+const char *kalagas_jni_signature(jmethodID id) { return id ? ((const Member *)id)->sig : NULL; }
+int kalagas_jni_arg_count(const char *sig) {
+    int n = 0;
+    for (const char *p = sig + 1; *p && *p != ')'; p = next_type(p)) n++;
+    return n;
+}
 static jvalue call(jobject self, jmethodID id, const jvalue *in) {
     const Member *m = (const Member *)id;
     jvalue args[64], r;

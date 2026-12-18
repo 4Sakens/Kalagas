@@ -117,6 +117,15 @@ def cmd_web(a):
     elif a.action == "scaffold":
         r = scaffold.scaffold(a.app, a.out, a.route, a.force)
         out(a, r, f"{r['route']} port starter in {r['folder']}. Read PORTING.md there.\n" + "\n".join("  - " + n for n in r["notes"]))
+    elif a.action == "lift":
+        from .web import lift
+        if a.scan:
+            rows = lift.scan(a.app, log)
+            out(a, rows, lift.render_scan(rows))
+        else:
+            r = lift.lift(a.app, a.out, a.lib, a.force, log)
+            out(a, r, f"lifted port in {r['folder']}\n" + "\n".join("  - " + n for n in r["notes"])
+                + "\n\nBuild it: emcmake cmake -B build && cmake --build build -j4")
     elif a.action == "audit":
         r = site.audit(a.folder)
         text = "\n".join(f"{p['level']:<8} {p['file'] or '(site)'}: {p['problem']}" for p in r["problems"])
@@ -210,6 +219,12 @@ def parser():
     c.add_argument("app")
     c.add_argument("-o", "--out", default="web")
     c.add_argument("--route", choices=("html5", "native", "unity", "godot", "libgdx", "java", "flash"))
+    c.add_argument("--force", action="store_true")
+    c = act("lift", "experimental: recompile the app's ARM64 library for the browser (needs Rust)")
+    c.add_argument("app")
+    c.add_argument("-o", "--out", default="web")
+    c.add_argument("--lib", help="library to lift; by default the one with the native methods")
+    c.add_argument("--scan", action="store_true", help="only report how much can be lifted")
     c.add_argument("--force", action="store_true")
     c = act("serve", "local server with the right headers")
     c.add_argument("folder", nargs="?", default=".")

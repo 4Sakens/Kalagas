@@ -1,17 +1,16 @@
-/* Start here. This replaces the Activity and GLSurfaceView: it owns the window, the loop, input and saves.
- * It runs as it is (a pulsing screen), so you can test the build before any game code is in. */
+/* Replaces the Activity and GLSurfaceView: it owns the window, the loop, input and saves.
+ * Connect the game in hooks.c, not here. */
 #include <EGL/egl.h>
 #include <GLES2/gl2.h>
 #include <android/log.h>
 #include <emscripten.h>
 #include <emscripten/html5.h>
 #include <jni.h>
-#include <math.h>
+
+#include "hooks.h"
 
 #define LOG(...) __android_log_print(ANDROID_LOG_INFO, "port", __VA_ARGS__)
 
-/* TODO: declare the game's native methods here. They are listed in src/jni_exports.c.
- * extern void Java_com_example_Game_onDrawFrame(JNIEnv *env, jobject self); */
 __attribute__((weak)) jint JNI_OnLoad(JavaVM *vm, void *reserved) { return JNI_VERSION_1_6; }
 
 static int width, height;
@@ -45,7 +44,7 @@ static void resize(void) {
     height = (int)(h * ratio);
     emscripten_set_canvas_element_size("#canvas", width, height);
     glViewport(0, 0, width, height);
-    /* TODO: call the game's surface-changed method with width and height. */
+    game_resize(kalagas_jni_env(), width, height);
 }
 
 static EM_BOOL on_touch(int type, const EmscriptenTouchEvent *e, void *data) {
@@ -55,28 +54,46 @@ static EM_BOOL on_touch(int type, const EmscriptenTouchEvent *e, void *data) {
         const EmscriptenTouchPoint *t = &e->touches[i];
         if (!t->isChanged) continue;
         float x = t->targetX * width / w, y = t->targetY * height / h;
-        (void)x; (void)y; /* TODO: pass t->identifier, x, y and type to the game's touch method. */
+        enum TouchPhase phase = type == EMSCRIPTEN_EVENT_TOUCHSTART ? TOUCH_DOWN : type == EMSCRIPTEN_EVENT_TOUCHMOVE ? TOUCH_MOVE : TOUCH_UP;
+        game_touch(kalagas_jni_env(), phase, (int)t->identifier, x, y);
     }
     return EM_TRUE;
 }
 
+/* A mouse acts as one finger, so the port works on computers too. */
+static EM_BOOL on_mouse(int type, const EmscriptenMouseEvent *e, void *data) {
+    static int held;
+    double w, h;
+    emscripten_get_element_css_size("#canvas", &w, &h);
+    if (type == EMSCRIPTEN_EVENT_MOUSEDOWN) held = 1;
+    else if (!held) return EM_FALSE;
+    enum TouchPhase phase = type == EMSCRIPTEN_EVENT_MOUSEDOWN ? TOUCH_DOWN : type == EMSCRIPTEN_EVENT_MOUSEMOVE ? TOUCH_MOVE : TOUCH_UP;
+    if (phase == TOUCH_UP) held = 0;
+    game_touch(kalagas_jni_env(), phase, 0, e->targetX * width / w, e->targetY * height / h);
+    return EM_TRUE;
+}
+
 static void frame(void) {
+    static double last;
+    double now = emscripten_get_now(), dt = last ? (now - last) / 1000 : 1.0 / 60;
+    last = now;
     resize();
-    float pulse = 0.5f + 0.5f * sinf(emscripten_get_now() / 600.0);
-    glClearColor(0.05f, 0.12f + 0.2f * pulse, 0.2f + 0.3f * pulse, 1);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    /* TODO: replace the three lines above with the game's draw-frame method. */
+    game_frame(kalagas_jni_env(), dt > 0.1 ? 0.1 : dt); /* after a pause, do not jump ahead */
     kalagas_jni_frame_end();
 }
 
 EMSCRIPTEN_KEEPALIVE void start_game(void) {
     JNI_OnLoad(kalagas_jni_vm(), 0);
+    game_start(kalagas_jni_env());
     resize();
     LOG("started at %dx%d", width, height);
     emscripten_set_touchstart_callback("#canvas", 0, EM_FALSE, on_touch);
     emscripten_set_touchmove_callback("#canvas", 0, EM_FALSE, on_touch);
     emscripten_set_touchend_callback("#canvas", 0, EM_FALSE, on_touch);
     emscripten_set_touchcancel_callback("#canvas", 0, EM_FALSE, on_touch);
+    emscripten_set_mousedown_callback("#canvas", 0, EM_FALSE, on_mouse);
+    emscripten_set_mousemove_callback("#canvas", 0, EM_FALSE, on_mouse);
+    emscripten_set_mouseup_callback(EMSCRIPTEN_EVENT_TARGET_WINDOW, 0, EM_FALSE, on_mouse);
     emscripten_set_main_loop(frame, 0, EM_FALSE);
 }
 
