@@ -1,0 +1,7 @@
+{
+  "name": "kalagas",
+  "version": "0.1.0",
+  "description": "Decompile, translate, rebuild and web-port Android apps",
+  "license": "MIT",
+  "repository": "https://github.com/4Sakens/Kalagas"
+}

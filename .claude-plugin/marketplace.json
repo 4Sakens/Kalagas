@@ -1,0 +1,7 @@
+{
+  "name": "kalagas",
+  "owner": { "name": "4Sakens" },
+  "plugins": [
+    { "name": "kalagas", "source": "./", "description": "Decompile, translate, rebuild and web-port Android apps" }
+  ]
+}

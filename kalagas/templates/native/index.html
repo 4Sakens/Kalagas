@@ -1,0 +1,54 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<link rel="icon" href="data:,">
+<title>{{TITLE}}</title>
+<style>
+  html, body { margin: 0; height: 100%; background: #000; overflow: hidden; overscroll-behavior: none; }
+  canvas { position: fixed; inset: 0; width: 100%; height: 100%; display: block; outline: none;
+           touch-action: none; user-select: none; -webkit-user-select: none; -webkit-touch-callout: none; }
+  #loading { position: fixed; inset: auto 0 12%; text-align: center; color: #ddd; font: 15px system-ui, sans-serif; pointer-events: none; }
+  #loading progress { display: block; width: min(60vw, 320px); margin: 10px auto 0; }
+</style>
+<script>
+  // isolate: true only if you build with -pthread. keys: see kalagas-runtime.js.
+  window.KALAGAS = { isolate: false, chunks: {{CHUNKS}}, keys: {} };
+</script>
+<script src="kalagas-runtime.js"></script>
+</head>
+<body>
+<canvas id="canvas" tabindex="0" aria-label="{{TITLE}}"></canvas>
+<div id="loading"><span>Loading</span><progress max="1" value="0"></progress></div>
+<script>
+  const bar = document.querySelector("#loading progress");
+  var Module = {
+    canvas: document.getElementById("canvas"),
+    // Java methods the game calls through JNI. Anything missing is named in the log (add ?debug to the address).
+    java: {
+      // "com/example/Game.vibrate(I)V": (self, ms) => navigator.vibrate?.(ms),
+    },
+    print: (t) => console.log(t),
+    printErr: (t) => console.warn(t),
+    setStatus(text) {
+      const m = /\((\d+(?:\.\d+)?)\/(\d+)\)/.exec(text);
+      if (m) bar.value = m[1] / m[2];
+    },
+    onRuntimeInitialized: () => document.getElementById("loading").remove(),
+    onAbort: (why) => Kalagas.show(`The game stopped: ${why}`, "error"),
+  };
+  Module.canvas.addEventListener("webglcontextlost", (e) => {
+    e.preventDefault();
+    Kalagas.show("The browser took the graphics memory back. Reload the page.", "error");
+  });
+  Kalagas.ready.then(() => {
+    const s = document.createElement("script");
+    s.src = "game.js";
+    document.body.append(s);
+  }).catch(() => {});
+</script>
+</body>
+</html>

@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "kalagas": {
+      "command": "python3",
+      "args": ["-m", "kalagas", "mcp", "--root", "."]
+    }
+  }
+}

@@ -1,0 +1,29 @@
+[build-system]
+requires = ["setuptools>=77"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "kalagas"
+version = "0.1.0"
+description = "Take an Android app apart, understand it, translate it, rebuild it, or port it to the web"
+readme = "README.md"
+requires-python = ">=3.10"
+license = "MIT"
+dependencies = []
+
+[project.optional-dependencies]
+unity = ["UnityPy==1.25.4"]
+react-native = ["hermes-dec==0.1.8"]
+analysis = ["androguard==4.1.4"]
+
+[project.scripts]
+kalagas = "kalagas.cli:main"
+
+[project.urls]
+Repository = "https://github.com/4Sakens/Kalagas"
+
+[tool.setuptools]
+packages = ["kalagas", "kalagas.web"]
+
+[tool.setuptools.package-data]
+kalagas = ["data/*.json", "templates/**/*"]

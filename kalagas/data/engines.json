@@ -1,0 +1,689 @@
+{
+ "schema": 1,
+ "engines": [
+  {
+   "id": "unity-il2cpp",
+   "name": "Unity (IL2CPP)",
+   "match": {
+    "files": [
+     "lib/*/libil2cpp.so",
+     "assets/bin/Data/Managed/Metadata/global-metadata.dat"
+    ],
+    "classes": []
+   },
+   "steps": [
+    "kalagas tools install assetripper cpp2il",
+    "kalagas decompile {app} -o work",
+    "Load the generated Ghidra script to name functions in libil2cpp.so"
+   ],
+   "translate": "kalagas unity text {app} -o text, then look for strings in global-metadata.dat through Cpp2IL",
+   "notes": [],
+   "web": {
+    "route": "unity",
+    "effort": 4,
+    "outcome": "Assets and scenes come back well. Game code comes back as signatures, so logic must be rewritten or recovered method by method",
+    "steps": [
+     "kalagas decompile {app} -o work",
+     "Open work/unity-project in the Unity version shown by identify",
+     "Fill in method bodies, starting from the Cpp2IL output",
+     "kalagas web scaffold {app} -o web",
+     "Copy web/Editor into the project and run Kalagas > Build Web"
+    ],
+    "needs": [
+     "Unity Editor, same version",
+     "Web build module"
+    ],
+    "blockers": [
+     "Method bodies are compiled away",
+     "Native Android plugins need web replacements"
+    ]
+   }
+  },
+  {
+   "id": "unity-mono",
+   "name": "Unity (Mono)",
+   "match": {
+    "files": [
+     "assets/bin/Data/Managed/Assembly-CSharp.dll"
+    ],
+    "classes": []
+   },
+   "steps": [
+    "kalagas tools install assetripper",
+    "kalagas decompile {app} -o work",
+    "ilspycmd -p -o work/csharp Assembly-CSharp.dll"
+   ],
+   "translate": "kalagas unity text {app} -o text; strings in code live in Assembly-CSharp.dll",
+   "notes": [],
+   "web": {
+    "route": "unity",
+    "effort": 3,
+    "outcome": "The best Unity case: real C# decompiles from the DLLs, so a full web rebuild is realistic",
+    "steps": [
+     "kalagas decompile {app} -o work",
+     "Open work/unity-project in the matching Unity version and fix compile errors",
+     "kalagas web scaffold {app} -o web",
+     "Copy web/Editor into the project and run Kalagas > Build Web"
+    ],
+    "needs": [
+     "Unity Editor, same version",
+     "Web build module"
+    ],
+    "blockers": [
+     "System.Threading and raw sockets do not work in web builds"
+    ]
+   }
+  },
+  {
+   "id": "unreal",
+   "name": "Unreal Engine",
+   "match": {
+    "files": [
+     "lib/*/libUE4.so",
+     "lib/*/libUnreal.so",
+     "assets/UE4CommandLine.txt",
+     "assets/main.obb.png"
+    ],
+    "classes": []
+   },
+   "steps": [
+    "kalagas decompile {app} -o work",
+    "Analyse libUE4.so or libUnreal.so in Ghidra"
+   ],
+   "translate": "Localization lives in .locres files inside the .pak",
+   "notes": [],
+   "web": {
+    "route": "rewrite",
+    "effort": 5,
+    "outcome": "No practical direct route. Use extracted assets in a new web engine project",
+    "steps": [
+     "Extract assets",
+     "Rebuild gameplay in a web engine such as three.js, Babylon.js or PlayCanvas"
+    ],
+    "needs": [],
+    "blockers": [
+     "Unreal dropped its HTML5 target in 4.24",
+     "No source without matching decompilation"
+    ]
+   }
+  },
+  {
+   "id": "godot",
+   "name": "Godot",
+   "match": {
+    "files": [
+     "lib/*/libgodot_android.so",
+     "assets/project.binary",
+     "assets/*.pck"
+    ],
+    "classes": []
+   },
+   "steps": [
+    "kalagas tools install gdre",
+    "kalagas decompile {app} -o work"
+   ],
+   "translate": "GDRE can patch translations: --patch-translations=file.csv=res://path.csv",
+   "notes": [],
+   "web": {
+    "route": "godot",
+    "effort": 2,
+    "outcome": "Full project recovery is common for GDScript games, then Godot exports to web directly",
+    "steps": [
+     "kalagas decompile {app} -o work",
+     "Open work/godot-project in the matching Godot version",
+     "kalagas web scaffold {app} -o web",
+     "Copy web/export_presets.cfg into the project",
+     "godot --headless --export-release Web ../web/index.html"
+    ],
+    "needs": [
+     "Godot Editor, same version"
+    ],
+    "blockers": [
+     "Godot 4 C# projects cannot export to web (stable docs, December 2026); use Godot 3 or GDScript",
+     "Only the Compatibility renderer works on web"
+    ]
+   }
+  },
+  {
+   "id": "gamemaker",
+   "name": "GameMaker",
+   "match": {
+    "files": [
+     "lib/*/libyoyo.so",
+     "assets/game.droid",
+     "assets/game.win"
+    ],
+    "classes": []
+   },
+   "steps": [
+    "kalagas tools install utmt",
+    "kalagas decompile {app} -o work"
+   ],
+   "translate": "UndertaleModTool script ExportAllStringsJSON.csx and its importer",
+   "notes": [],
+   "web": {
+    "route": "gamemaker",
+    "effort": 4,
+    "outcome": "Code and sprites extract well, but you must reassemble a GameMaker project to use its HTML5 export",
+    "steps": [
+     "kalagas decompile {app} -o work",
+     "Recreate the project in GameMaker from the exported parts",
+     "Export with the HTML5 or GX.games target"
+    ],
+    "needs": [
+     "GameMaker with a web export licence"
+    ],
+    "blockers": [
+     "YYC builds contain native code instead of readable GML"
+    ]
+   }
+  },
+  {
+   "id": "cocos-js",
+   "name": "Cocos Creator / Cocos2d-JS",
+   "match": {
+    "files": [
+     "lib/*/libcocos2djs.so",
+     "lib/*/libcocos.so",
+     "assets/main.js",
+     "assets/jsb-adapter/*"
+    ],
+    "classes": []
+   },
+   "steps": [
+    "kalagas decompile {app} -o work"
+   ],
+   "translate": "Text is in JSON and JS files under assets/",
+   "notes": [],
+   "web": {
+    "route": "html5",
+    "effort": 2,
+    "outcome": "The game logic is JavaScript. It needs the web engine runtime in place of the native one",
+    "steps": [
+     "kalagas decompile {app} -o work",
+     "Pair the scripts with the matching Cocos web runtime"
+    ],
+    "needs": [
+     "Matching Cocos version"
+    ],
+    "blockers": [
+     ".jsc scripts are encrypted or compiled; you need the developer's key or source"
+    ]
+   }
+  },
+  {
+   "id": "cocos-cpp",
+   "name": "Cocos2d-x (C++ or Lua)",
+   "match": {
+    "files": [
+     "lib/*/libcocos2dcpp.so",
+     "lib/*/libcocos2dlua.so"
+    ],
+    "classes": []
+   },
+   "steps": [
+    "kalagas decompile {app} -o work",
+    "Name engine functions in Ghidra by matching the open Cocos2d-x source"
+   ],
+   "translate": "Look in assets/ for .plist, .json, .csv and .lua files",
+   "notes": [],
+   "web": {
+    "route": "native",
+    "effort": 4,
+    "outcome": "Lua games can move to another Lua runtime. C++ games need decompiling first",
+    "steps": [
+     "kalagas web symbols {app}",
+     "Decompile the game layer in Ghidra; take Cocos2d-x itself from its public source",
+     "kalagas web scaffold {app} -o web"
+    ],
+    "needs": [
+     "Emscripten",
+     "Cocos2d-x source of the same version"
+    ],
+    "blockers": [
+     "Game code is native"
+    ]
+   }
+  },
+  {
+   "id": "libgdx",
+   "name": "libGDX",
+   "match": {
+    "files": [
+     "lib/*/libgdx.so"
+    ],
+    "classes": [
+     "Lcom/badlogic/gdx/"
+    ]
+   },
+   "steps": [
+    "kalagas decompile {app} -o work"
+   ],
+   "translate": "kalagas strings export for Android text, plus .properties files in assets/",
+   "notes": [],
+   "web": {
+    "route": "libgdx",
+    "effort": 3,
+    "outcome": "Good route: decompiled Java plus gdx-teavm gives a real browser build once the code compiles again",
+    "steps": [
+     "kalagas decompile {app} -o work",
+     "kalagas web scaffold {app} -o web",
+     "Copy the game's Java (not libraries) into web/core/src/main/java and fix it until it compiles",
+     "cd web && gradle gdx_teavm_web_js_run"
+    ],
+    "needs": [
+     "JDK 17 or newer",
+     "Gradle"
+    ],
+    "blockers": [
+     "Obfuscated names make cleanup slower",
+     "Reflection and threads need care in TeaVM"
+    ]
+   }
+  },
+  {
+   "id": "defold",
+   "name": "Defold",
+   "match": {
+    "files": [
+     "assets/game.projectc",
+     "assets/game.arcd",
+     "assets/game.arci"
+    ],
+    "classes": []
+   },
+   "steps": [
+    "kalagas decompile {app} -o work"
+   ],
+   "translate": "Strings are in Lua and GUI files inside game.arcd",
+   "notes": [],
+   "web": {
+    "route": "rewrite",
+    "effort": 4,
+    "outcome": "Defold has a web target, but you need the project source to use it",
+    "steps": [
+     "Recover Lua scripts and assets from the archive",
+     "Rebuild a Defold project and bundle for HTML5"
+    ],
+    "needs": [
+     "Defold Editor"
+    ],
+    "blockers": [
+     "No well-kept full project recovery tool"
+    ]
+   }
+  },
+  {
+   "id": "flutter",
+   "name": "Flutter",
+   "match": {
+    "files": [
+     "lib/*/libflutter.so",
+     "lib/*/libapp.so"
+    ],
+    "classes": []
+   },
+   "steps": [
+    "kalagas decompile {app} -o work",
+    "Run blutter on lib/arm64-v8a"
+   ],
+   "translate": "Look for .arb or .json files in assets/flutter_assets",
+   "notes": [],
+   "web": {
+    "route": "rewrite",
+    "effort": 5,
+    "outcome": "With source, flutter build web. Without it, rebuild the screens by hand",
+    "steps": [
+     "Use blutter for structure and strings",
+     "Recreate the widgets in a new Flutter project",
+     "flutter build web"
+    ],
+    "needs": [
+     "Flutter SDK"
+    ],
+    "blockers": [
+     "Dart is compiled to native code"
+    ]
+   }
+  },
+  {
+   "id": "react-native",
+   "name": "React Native",
+   "match": {
+    "files": [
+     "assets/index.android.bundle"
+    ],
+    "classes": []
+   },
+   "steps": [
+    "kalagas tools install hermes-dec",
+    "kalagas decompile {app} -o work"
+   ],
+   "translate": "Text is in the JS bundle and any i18n JSON in assets/",
+   "notes": [],
+   "web": {
+    "route": "rewrite",
+    "effort": 3,
+    "outcome": "The JavaScript is recoverable. Map components to react-native-web and replace native modules",
+    "steps": [
+     "kalagas decompile {app} -o work",
+     "Rebuild the components against react-native-web"
+    ],
+    "needs": [
+     "Node.js"
+    ],
+    "blockers": [
+     "Hermes bytecode decompiles to rough code",
+     "Native modules need web versions"
+    ]
+   }
+  },
+  {
+   "id": "rpgmaker",
+   "name": "RPG Maker MV/MZ",
+   "match": {
+    "files": [
+     "assets/www/js/rpg_core.js",
+     "assets/www/js/rmmz_core.js",
+     "assets/js/rpg_core.js"
+    ],
+    "classes": []
+   },
+   "steps": [
+    "kalagas decompile {app} -o work"
+   ],
+   "translate": "RPG Maker text is in www/data/*.json",
+   "notes": [],
+   "web": {
+    "route": "html5",
+    "effort": 1,
+    "outcome": "Usually runs with small fixes, because the game is already a web page",
+    "steps": [
+     "kalagas web scaffold {app} -o web",
+     "Replace any native plugin calls listed in web/PORTING.md",
+     "kalagas web serve web"
+    ],
+    "needs": [],
+    "blockers": []
+   }
+  },
+  {
+   "id": "construct",
+   "name": "Construct",
+   "match": {
+    "files": [
+     "assets/*c2runtime.js",
+     "assets/*c3runtime.js",
+     "assets/*data.js*c2runtime*"
+    ],
+    "classes": []
+   },
+   "steps": [
+    "kalagas decompile {app} -o work"
+   ],
+   "translate": "Text is in the HTML, JS and JSON under assets/",
+   "notes": [],
+   "web": {
+    "route": "html5",
+    "effort": 1,
+    "outcome": "Usually runs with small fixes, because the game is already a web page",
+    "steps": [
+     "kalagas web scaffold {app} -o web",
+     "Replace any native plugin calls listed in web/PORTING.md",
+     "kalagas web serve web"
+    ],
+    "needs": [],
+    "blockers": []
+   }
+  },
+  {
+   "id": "capacitor",
+   "name": "Capacitor / Cordova",
+   "match": {
+    "files": [
+     "assets/capacitor.config.json",
+     "assets/www/cordova.js",
+     "assets/public/index.html",
+     "assets/www/index.html"
+    ],
+    "classes": []
+   },
+   "steps": [
+    "kalagas decompile {app} -o work"
+   ],
+   "translate": "Text is in the HTML, JS and JSON under assets/",
+   "notes": [],
+   "web": {
+    "route": "html5",
+    "effort": 1,
+    "outcome": "Usually runs with small fixes, because the game is already a web page",
+    "steps": [
+     "kalagas web scaffold {app} -o web",
+     "Replace any native plugin calls listed in web/PORTING.md",
+     "kalagas web serve web"
+    ],
+    "needs": [],
+    "blockers": []
+   },
+   "generic": true
+  },
+  {
+   "id": "air",
+   "name": "Adobe AIR / Flash",
+   "match": {
+    "files": [
+     "assets/META-INF/AIR/application.xml"
+    ],
+    "classes": []
+   },
+   "steps": [
+    "kalagas decompile {app} -o work",
+    "Open the .swf in JPEXS Free Flash Decompiler"
+   ],
+   "translate": "JPEXS can export and import text",
+   "notes": [],
+   "web": {
+    "route": "flash",
+    "effort": 2,
+    "outcome": "Ruffle can run many of these SWFs directly; ActionScript 3 coverage varies by game",
+    "steps": [
+     "kalagas decompile {app} -o work",
+     "Load the .swf with Ruffle (https://ruffle.rs)"
+    ],
+    "needs": [],
+    "blockers": [
+     "AIR-only APIs and native extensions have no browser equivalent"
+    ]
+   }
+  },
+  {
+   "id": "love2d",
+   "name": "LÖVE",
+   "match": {
+    "files": [
+     "lib/*/liblove.so",
+     "assets/game.love"
+    ],
+    "classes": []
+   },
+   "steps": [
+    "kalagas decompile {app} -o work"
+   ],
+   "translate": "Strings are in the Lua files",
+   "notes": [],
+   "web": {
+    "route": "love",
+    "effort": 1,
+    "outcome": "Strong route: the Lua source is in the package and love.js runs it",
+    "steps": [
+     "kalagas decompile {app} -o work",
+     "npx love.js work/raw/assets/game.love web -c"
+    ],
+    "needs": [
+     "Node.js"
+    ],
+    "blockers": [
+     "FFI and custom native modules do not work"
+    ]
+   }
+  },
+  {
+   "id": "renpy",
+   "name": "Ren'Py",
+   "match": {
+    "files": [
+     "lib/*/librenpython.so",
+     "assets/x-game/*",
+     "assets/x-renpy/*"
+    ],
+    "classes": []
+   },
+   "steps": [
+    "kalagas decompile {app} -o work"
+   ],
+   "translate": "Use Ren'Py's own translation generator on the unpacked project",
+   "notes": [],
+   "web": {
+    "route": "renpy",
+    "effort": 2,
+    "outcome": "Ren'Py has its own web target once the project is unpacked",
+    "steps": [
+     "kalagas decompile {app} -o work",
+     "Build for web from the Ren'Py launcher"
+    ],
+    "needs": [
+     "Ren'Py SDK of the same version"
+    ],
+    "blockers": []
+   }
+  },
+  {
+   "id": "solar2d",
+   "name": "Solar2D / Corona",
+   "match": {
+    "files": [
+     "lib/*/libcorona.so",
+     "assets/resource.car",
+     "assets/.corona/*"
+    ],
+    "classes": []
+   },
+   "steps": [
+    "kalagas decompile {app} -o work"
+   ],
+   "translate": "Strings are in compiled Lua inside resource.car",
+   "notes": [],
+   "web": {
+    "route": "rewrite",
+    "effort": 4,
+    "outcome": "Solar2D has an HTML5 target, but it needs readable Lua source",
+    "steps": [
+     "Recover the Lua scripts",
+     "Rebuild for HTML5 in Solar2D"
+    ],
+    "needs": [
+     "Solar2D"
+    ],
+    "blockers": [
+     "Scripts ship as compiled Lua bytecode"
+    ]
+   }
+  },
+  {
+   "id": "xamarin",
+   "name": "Xamarin / .NET MAUI",
+   "match": {
+    "files": [
+     "lib/*/libmonodroid.so",
+     "lib/*/libmonosgen-2.0.so",
+     "assemblies/assemblies.blob"
+    ],
+    "classes": []
+   },
+   "steps": [
+    "kalagas decompile {app} -o work",
+    "Decompile the assemblies with ilspycmd"
+   ],
+   "translate": "Strings are in .resx resources inside the assemblies",
+   "notes": [],
+   "web": {
+    "route": "rewrite",
+    "effort": 4,
+    "outcome": "C# logic is recoverable and can move to Blazor; screens need rebuilding",
+    "steps": [
+     "kalagas decompile {app} -o work",
+     "Move the logic into a Blazor WebAssembly project"
+    ],
+    "needs": [
+     ".NET SDK"
+    ],
+    "blockers": [
+     "Android UI bindings do not exist on web"
+    ]
+   }
+  },
+  {
+   "id": "native",
+   "name": "Native C/C++ game",
+   "match": {
+    "files": [],
+    "classes": []
+   },
+   "steps": [
+    "kalagas decompile {app} -o work",
+    "Open lib/arm64-v8a/*.so in Ghidra",
+    "kalagas jni {app} to connect Java methods to native functions"
+   ],
+   "translate": "Look for string tables in assets/; text inside .so files has fixed space",
+   "notes": [],
+   "web": {
+    "route": "native",
+    "effort": 5,
+    "outcome": "Possible, and the hardest route. Check first whether the engine or game already has public source",
+    "steps": [
+     "kalagas web symbols {app}",
+     "kalagas web scaffold {app} -o web",
+     "Decompile in Ghidra, then replace the stubs in web/src/jni_exports.c with rebuilt C or C++"
+    ],
+    "needs": [
+     "Emscripten",
+     "Ghidra"
+    ],
+    "blockers": [
+     "A .so cannot be loaded by a browser; its code must be rebuilt for WebAssembly"
+    ]
+   }
+  },
+  {
+   "id": "java",
+   "name": "Java / Kotlin app",
+   "match": {
+    "files": [],
+    "classes": []
+   },
+   "steps": [
+    "kalagas decompile {app} -o work"
+   ],
+   "translate": "kalagas strings export {decoded} -o strings.json --lang es",
+   "notes": [],
+   "web": {
+    "route": "java",
+    "effort": 4,
+    "outcome": "Logic can go through TeaVM. Screens built with android.* must be rewritten for the browser",
+    "steps": [
+     "kalagas decompile {app} -o work",
+     "kalagas web scaffold {app} -o web",
+     "Copy logic classes into web/src/main/java and replace android.* calls",
+     "cd web && gradle build"
+    ],
+    "needs": [
+     "JDK 17 or newer",
+     "Gradle"
+    ],
+    "blockers": [
+     "No browser runtime provides the android.* classes"
+    ]
+   }
+  }
+ ]
+}

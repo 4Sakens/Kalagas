@@ -1,0 +1,18 @@
+__pycache__/
+*.egg-info/
+/build/
+/dist/
+.venv/
+
+# Apps and anything taken out of them stay out of git
+/work*/
+/web*/
+*.apk
+*.xapk
+*.apks
+*.apkm
+*.aab
+*.obb
+*.keystore
+*.jks
+!tests/fixtures/hello.apk

@@ -1,0 +1,458 @@
+{
+ "schema": 1,
+ "checked": "2026-12-17",
+ "tools": [
+  {
+   "id": "apktool",
+   "name": "Apktool",
+   "repo": "https://github.com/iBotPeaches/Apktool",
+   "role": "dex",
+   "license": "Apache-2.0",
+   "kind": "jar",
+   "use": "Decode resources and smali, then build the APK again",
+   "version": "3.0.3",
+   "urls": {
+    "any": "https://github.com/iBotPeaches/Apktool/releases/download/v3.0.3/apktool_3.0.3.jar"
+   },
+   "java": 8,
+   "core": true,
+   "requested": true
+  },
+  {
+   "id": "jadx",
+   "name": "JADX",
+   "repo": "https://github.com/skylot/jadx",
+   "role": "dex",
+   "license": "Apache-2.0",
+   "kind": "archive",
+   "use": "DEX to readable Java",
+   "version": "1.5.7",
+   "urls": {
+    "any": "https://github.com/skylot/jadx/releases/download/v1.5.7/jadx-1.5.7.zip"
+   },
+   "bin": {
+    "windows": "bin/jadx.bat",
+    "*": "bin/jadx"
+   },
+   "java": 11,
+   "core": true,
+   "requested": true
+  },
+  {
+   "id": "apkeditor",
+   "name": "APKEditor",
+   "repo": "https://github.com/REAndroid/APKEditor",
+   "role": "dex",
+   "license": "Apache-2.0",
+   "kind": "jar",
+   "use": "Merge split APKs and XAPKs into one installable APK; edit obfuscated resources",
+   "version": "1.4.9",
+   "urls": {
+    "any": "https://github.com/REAndroid/APKEditor/releases/download/V1.4.9/APKEditor-1.4.9.jar"
+   },
+   "java": 8,
+   "core": true
+  },
+  {
+   "id": "signer",
+   "name": "uber-apk-signer",
+   "repo": "https://github.com/patrickfav/uber-apk-signer",
+   "role": "sign",
+   "license": "Apache-2.0",
+   "kind": "jar",
+   "use": "Align, sign and verify without an Android SDK",
+   "version": "1.3.0",
+   "urls": {
+    "any": "https://github.com/patrickfav/uber-apk-signer/releases/download/v1.3.0/uber-apk-signer-1.3.0.jar"
+   },
+   "java": 8,
+   "core": true
+  },
+  {
+   "id": "vineflower",
+   "name": "Vineflower",
+   "repo": "https://github.com/Vineflower/vineflower",
+   "role": "dex",
+   "license": "Apache-2.0",
+   "kind": "jar",
+   "use": "Second-opinion Java decompiler for methods JADX fails on",
+   "version": "1.12.0",
+   "urls": {
+    "any": "https://github.com/Vineflower/vineflower/releases/download/1.12.0/vineflower-1.12.0.jar"
+   },
+   "java": 17
+  },
+  {
+   "id": "dex2jar",
+   "name": "dex2jar",
+   "repo": "https://github.com/pxb1988/dex2jar",
+   "role": "dex",
+   "license": "Apache-2.0",
+   "kind": "archive",
+   "use": "DEX to JAR, the input TeaVM, CheerpJ and JWebAssembly expect",
+   "version": "2.4",
+   "urls": {
+    "any": "https://github.com/pxb1988/dex2jar/releases/download/v2.4/dex-tools-v2.4.zip"
+   },
+   "bin": {
+    "windows": "d2j-dex2jar.bat",
+    "*": "d2j-dex2jar.sh"
+   },
+   "java": 8
+  },
+  {
+   "id": "smali",
+   "name": "smali / baksmali",
+   "repo": "https://github.com/google/smali",
+   "role": "dex",
+   "license": "BSD-3-Clause",
+   "kind": "reference",
+   "use": "Dalvik assembler and disassembler. Already inside Apktool",
+   "version": "3.0.10",
+   "note": "JesusFreke/smali has had no commits since March 2022; this is the maintained continuation.",
+   "replaces": "JesusFreke/smali",
+   "requested": true
+  },
+  {
+   "id": "androguard",
+   "name": "Androguard",
+   "repo": "https://github.com/androguard/androguard",
+   "role": "dex",
+   "license": "Apache-2.0",
+   "kind": "pip",
+   "use": "Python API for call graphs and cross references",
+   "version": "4.1.4",
+   "pip": "androguard",
+   "requested": true
+  },
+  {
+   "id": "assetripper",
+   "name": "AssetRipper",
+   "repo": "https://github.com/AssetRipper/AssetRipper",
+   "role": "unity",
+   "license": "GPL-3.0",
+   "kind": "archive",
+   "use": "Unity build to an openable Unity project. Kalagas drives it headless over its local HTTP API",
+   "version": "2.0.0",
+   "urls": {
+    "linux-x64": "https://github.com/AssetRipper/AssetRipper/releases/download/2.0.0/AssetRipper_linux_x64.tar.xz",
+    "macos-arm64": "https://github.com/AssetRipper/AssetRipper/releases/download/2.0.0/AssetRipper_mac_arm64.tar.xz",
+    "windows-x64": "https://github.com/AssetRipper/AssetRipper/releases/download/2.0.0/AssetRipper_win_x64.zip",
+    "windows-arm64": "https://github.com/AssetRipper/AssetRipper/releases/download/2.0.0/AssetRipper_win_arm64.zip"
+   },
+   "bin": {
+    "windows": "AssetRipper.GUI.Free.exe",
+    "*": "AssetRipper.GUI.Free"
+   },
+   "requested": true,
+   "mcp": "Version 2 also serves MCP over HTTP from the running app"
+  },
+  {
+   "id": "cpp2il",
+   "name": "Cpp2IL",
+   "repo": "https://github.com/SamboyCoding/Cpp2IL",
+   "role": "unity",
+   "license": "MIT",
+   "kind": "binary",
+   "use": "IL2CPP to .NET assemblies, with experimental method body recovery",
+   "version": "2022.1.0-pre-release.21",
+   "urls": {
+    "linux-x64": "https://github.com/SamboyCoding/Cpp2IL/releases/download/2022.1.0-pre-release.21/Cpp2IL-2022.1.0-pre-release.21-Linux",
+    "linux-arm64": "https://github.com/SamboyCoding/Cpp2IL/releases/download/2022.1.0-pre-release.21/Cpp2IL-2022.1.0-pre-release.21-Linux-arm64",
+    "macos-arm64": "https://github.com/SamboyCoding/Cpp2IL/releases/download/2022.1.0-pre-release.21/Cpp2IL-2022.1.0-pre-release.21-OSX-arm64",
+    "macos-x64": "https://github.com/SamboyCoding/Cpp2IL/releases/download/2022.1.0-pre-release.21/Cpp2IL-2022.1.0-pre-release.21-OSX",
+    "windows-x64": "https://github.com/SamboyCoding/Cpp2IL/releases/download/2022.1.0-pre-release.21/Cpp2IL-2022.1.0-pre-release.21-Windows.exe"
+   },
+   "requested": true
+  },
+  {
+   "id": "il2cppinspector",
+   "name": "Il2CppInspectorRedux",
+   "repo": "https://github.com/LukeFZ/Il2CppInspectorRedux",
+   "role": "unity",
+   "license": "AGPL-3.0",
+   "kind": "archive",
+   "use": "C# stubs, dummy DLLs and Ghidra/IDA scripts; keeps up with new metadata versions",
+   "version": "2026.2",
+   "urls": {
+    "linux-x64": "https://github.com/LukeFZ/Il2CppInspectorRedux/releases/download/2026.2/Il2CppInspectorRedux.CLI-linux-x64.zip",
+    "linux-arm64": "https://github.com/LukeFZ/Il2CppInspectorRedux/releases/download/2026.2/Il2CppInspectorRedux.CLI-linux-arm64.zip",
+    "macos-arm64": "https://github.com/LukeFZ/Il2CppInspectorRedux/releases/download/2026.2/Il2CppInspectorRedux.CLI-osx-arm64.zip",
+    "windows-x64": "https://github.com/LukeFZ/Il2CppInspectorRedux/releases/download/2026.2/Il2CppInspectorRedux.CLI-win-x64.zip"
+   },
+   "find": "Il2CppInspector.Redux.CLI"
+  },
+  {
+   "id": "il2cppdumper",
+   "name": "Il2CppDumper",
+   "repo": "https://github.com/Perfare/Il2CppDumper",
+   "role": "unity",
+   "license": "MIT",
+   "kind": "archive",
+   "use": "Classic IL2CPP dumper with Ghidra and IDA scripts",
+   "version": "6.7.46",
+   "urls": {
+    "any": "https://github.com/Perfare/Il2CppDumper/releases/download/v6.7.46/Il2CppDumper-net6-v6.7.46.zip"
+   },
+   "dll": "Il2CppDumper.dll",
+   "requested": true,
+   "note": "Last commit July 2024, documented up to Unity 2022.2. Use Il2CppInspectorRedux or Cpp2IL for newer games."
+  },
+  {
+   "id": "unitypy",
+   "name": "UnityPy",
+   "repo": "https://github.com/K0lb3/UnityPy",
+   "role": "unity",
+   "license": "MIT",
+   "kind": "pip",
+   "use": "Read and write Unity assets from Python; powers `kalagas unity`",
+   "version": "1.25.4",
+   "pip": "UnityPy",
+   "requested": true
+  },
+  {
+   "id": "ilspy",
+   "name": "ILSpy (ilspycmd)",
+   "repo": "https://github.com/icsharpcode/ILSpy",
+   "role": "unity",
+   "license": "MIT",
+   "kind": "dotnet",
+   "use": "Mono game DLLs to a C# project from the command line",
+   "version": "11.3",
+   "dotnet": "ilspycmd",
+   "requested": true
+  },
+  {
+   "id": "dnspyex",
+   "name": "dnSpyEx",
+   "repo": "https://github.com/dnSpyEx/dnSpy",
+   "role": "unity",
+   "license": "GPL-3.0",
+   "kind": "manual",
+   "use": "Debug and edit .NET assemblies in a Windows GUI",
+   "version": "6.6.0",
+   "requested": true
+  },
+  {
+   "id": "assetstudio",
+   "name": "AssetStudioMod",
+   "repo": "https://github.com/aelurum/AssetStudio",
+   "role": "unity",
+   "license": "MIT",
+   "kind": "manual",
+   "use": "Browse and export Unity assets in a GUI",
+   "version": "0.20.0",
+   "replaces": "Perfare/AssetStudio",
+   "note": "Perfare/AssetStudio has had no commits since June 2022; this fork is active.",
+   "requested": true
+  },
+  {
+   "id": "uabea",
+   "name": "UABEA / UABEANext",
+   "repo": "https://github.com/nesrak1/UABEA",
+   "role": "unity",
+   "license": "MIT",
+   "kind": "manual",
+   "use": "Edit single assets inside bundles by hand. The author is moving to UABEANext",
+   "requested": true
+  },
+  {
+   "id": "assetstools",
+   "name": "AssetsTools.NET",
+   "repo": "https://github.com/nesrak1/AssetsTools.NET",
+   "role": "unity",
+   "license": "MIT",
+   "kind": "library",
+   "use": ".NET library for writing your own Unity asset editors",
+   "requested": true
+  },
+  {
+   "id": "ghidra",
+   "name": "Ghidra",
+   "repo": "https://github.com/NationalSecurityAgency/ghidra",
+   "role": "native",
+   "license": "Apache-2.0",
+   "kind": "manual",
+   "use": "Decompile .so files to C",
+   "version": "12.2",
+   "java": 21,
+   "requested": true
+  },
+  {
+   "id": "ghidra-mcp",
+   "name": "Ghidra MCP",
+   "repo": "https://github.com/bethington/ghidra-mcp",
+   "role": "native",
+   "license": "Apache-2.0",
+   "kind": "manual",
+   "use": "Lets an AI agent rename, retype and read functions in Ghidra live",
+   "mcp": "Install the Ghidra extension plus its bridge"
+  },
+  {
+   "id": "jadx-mcp",
+   "name": "JADX-AI-MCP",
+   "repo": "https://github.com/zinja-coder/jadx-ai-mcp",
+   "role": "dex",
+   "license": "Apache-2.0",
+   "kind": "manual",
+   "use": "Lets an AI agent query an open JADX session",
+   "mcp": "JADX plugin plus Python server"
+  },
+  {
+   "id": "objdiff",
+   "name": "objdiff",
+   "repo": "https://github.com/encounter/objdiff",
+   "role": "native",
+   "license": "Apache-2.0 OR MIT",
+   "kind": "manual",
+   "use": "Compare your recompiled function with the original, instruction by instruction"
+  },
+  {
+   "id": "mizuchi",
+   "name": "Mizuchi",
+   "repo": "https://github.com/macabeus/mizuchi",
+   "role": "native",
+   "license": "MIT",
+   "kind": "manual",
+   "use": "Automates the matching-decompilation loop with AI and compilers"
+  },
+  {
+   "id": "gdre",
+   "name": "Godot RE Tools",
+   "repo": "https://github.com/GDRETools/gdsdecomp",
+   "role": "engine",
+   "license": "MIT",
+   "kind": "archive",
+   "use": "Recover a full Godot project from an APK or PCK",
+   "version": "2.7.4",
+   "urls": {
+    "linux-x64": "https://github.com/GDRETools/gdsdecomp/releases/download/v2.7.4/GDRE_tools-v2.7.4-linux.zip",
+    "macos-arm64": "https://github.com/GDRETools/gdsdecomp/releases/download/v2.7.4/GDRE_tools-v2.7.4-macos.zip",
+    "windows-x64": "https://github.com/GDRETools/gdsdecomp/releases/download/v2.7.4/GDRE_tools-v2.7.4-windows.zip"
+   },
+   "find": "gdre_tools|Godot RE Tools"
+  },
+  {
+   "id": "utmt",
+   "name": "UndertaleModTool CLI",
+   "repo": "https://github.com/UnderminersTeam/UndertaleModTool",
+   "role": "engine",
+   "license": "GPL-3.0",
+   "kind": "archive",
+   "use": "GameMaker code, sprites, rooms and strings",
+   "version": "0.8.4.1",
+   "urls": {
+    "linux-x64": "https://github.com/UnderminersTeam/UndertaleModTool/releases/download/0.8.4.1/UTMT_CLI_v0.8.4.1-Ubuntu.zip",
+    "macos-arm64": "https://github.com/UnderminersTeam/UndertaleModTool/releases/download/0.8.4.1/UTMT_CLI_v0.8.4.1-macOS.zip",
+    "windows-x64": "https://github.com/UnderminersTeam/UndertaleModTool/releases/download/0.8.4.1/UTMT_CLI_v0.8.4.1-Windows.zip"
+   },
+   "find": "UndertaleModCli"
+  },
+  {
+   "id": "hermes-dec",
+   "name": "hermes-dec",
+   "repo": "https://github.com/P1sec/hermes-dec",
+   "role": "engine",
+   "license": "AGPL-3.0",
+   "kind": "pip",
+   "use": "React Native Hermes bytecode to JavaScript-like code",
+   "version": "0.1.8",
+   "pip": "hermes-dec"
+  },
+  {
+   "id": "blutter",
+   "name": "blutter",
+   "repo": "https://github.com/worawit/blutter",
+   "role": "engine",
+   "license": "MIT",
+   "kind": "manual",
+   "use": "Flutter (Dart AOT) symbols and structure, arm64 only"
+  },
+  {
+   "id": "vgmstream",
+   "name": "vgmstream",
+   "repo": "https://github.com/vgmstream/vgmstream",
+   "role": "engine",
+   "license": "ISC",
+   "kind": "manual",
+   "use": "Convert odd game audio formats to WAV",
+   "version": "r2168"
+  },
+  {
+   "id": "emscripten",
+   "name": "Emscripten",
+   "repo": "https://github.com/emscripten-core/emscripten",
+   "role": "web",
+   "license": "MIT OR NCSA",
+   "kind": "manual",
+   "use": "C and C++ to WebAssembly, with GLES to WebGL and OpenAL to WebAudio",
+   "requested": true,
+   "note": "Install with emsdk.",
+   "path": "emcc"
+  },
+  {
+   "id": "teavm",
+   "name": "TeaVM",
+   "repo": "https://github.com/konsoletyper/teavm",
+   "role": "web",
+   "license": "Apache-2.0",
+   "kind": "reference",
+   "use": "Java bytecode to JavaScript or WebAssembly GC, ahead of time",
+   "version": "0.17.1",
+   "requested": true,
+   "note": "Pulled in by Gradle from the generated scaffold."
+  },
+  {
+   "id": "gdx-teavm",
+   "name": "gdx-teavm",
+   "repo": "https://github.com/xpenatan/gdx-teavm",
+   "role": "web",
+   "license": "Apache-2.0",
+   "kind": "reference",
+   "use": "libGDX games in the browser through TeaVM",
+   "version": "1.7.1",
+   "note": "Pulled in by Gradle from the generated scaffold."
+  },
+  {
+   "id": "cheerpj",
+   "name": "CheerpJ",
+   "repo": "https://github.com/leaningtech/cheerpj-meta",
+   "role": "web",
+   "license": "Proprietary; free for personal and hobby use, business use needs a licence",
+   "kind": "reference",
+   "use": "Runs unmodified desktop JARs in a browser JVM. Has no android.* classes",
+   "requested": true,
+   "note": "Loaded from a CDN; this repository holds examples and issues, not the runtime source."
+  },
+  {
+   "id": "jwebassembly",
+   "name": "JWebAssembly",
+   "repo": "https://github.com/i-net-software/JWebAssembly",
+   "role": "web",
+   "license": "Apache-2.0",
+   "kind": "reference",
+   "use": "Small Java bytecode to Wasm compiler. Good for pure logic; DOM library unfinished",
+   "requested": true
+  },
+  {
+   "id": "gl4es",
+   "name": "gl4es",
+   "repo": "https://github.com/ptitSeb/gl4es",
+   "role": "web",
+   "license": "MIT",
+   "kind": "reference",
+   "use": "OpenGL 1.x/2.x on GLES2, useful when a game uses the fixed-function pipeline"
+  },
+  {
+   "id": "lovejs",
+   "name": "love.js",
+   "repo": "https://github.com/Davidobot/love.js",
+   "role": "web",
+   "license": "MIT",
+   "kind": "npm",
+   "use": "LÖVE games in the browser",
+   "version": "11.4.1",
+   "npm": "love.js"
+  }
+ ]
+}

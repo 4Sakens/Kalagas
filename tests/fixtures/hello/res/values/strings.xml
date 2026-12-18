@@ -1,0 +1,8 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Kalagas Hello</string>
+    <string name="greeting">Hello %1$s, you have %2$d coins</string>
+    <string name="rich">Tap <b>Play</b> to start\nGood luck!</string>
+    <string name="dont">Don\'t give up</string>
+    <string name="abc_action_bar_up">Navigate up</string>
+</resources>
