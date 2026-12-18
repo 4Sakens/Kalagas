@@ -47,7 +47,7 @@ No commercial game has been tried yet. Expect to find gaps.
 | SVE and other optional CPU features | Reported as absent. The code is rarely reached |
 | Calling code made at run time | Not possible |
 
-Large libraries make large C files. Unity's `libil2cpp.so` plus `libunity.so` is out of reach for now, because it needs threads and two libraries.
+Large libraries make large C files. Unity's `libil2cpp.so` plus `libunity.so` is out of reach for this recompiler for now, because it needs threads and two libraries. That is a limit of this tool, not of the method: the projects below go further.
 
 Floating-point multiply-add is fused on ARM and not in WebAssembly. Lifted code goes through double precision, so `float` results nearly always match and `double` results can differ in the last bit. Compile with `-DKL_EXACT_FMA` for exact results at a large cost in speed.
 
@@ -61,7 +61,7 @@ Floating-point multiply-add is fused on ARM and not in WebAssembly. Lifted code 
 
 ## Related work
 
-[elfconv](https://github.com/yomaytk/elfconv) converts whole ARM64 Linux programs to WebAssembly through LLVM. [N64Recomp](https://github.com/N64Recomp/N64Recomp) does static recompilation for Nintendo 64 games. Kalagas aims at Android libraries, which need JNI, assets and OpenGL ES around them.
+[elfconv](https://github.com/yomaytk/elfconv) converts whole ARM64 Linux programs to WebAssembly through LLVM. [androidrecomp](https://github.com/sp00nznet/androidrecomp) lifts ARM64 Android engines into desktop programs, and [a fork of it](https://github.com/lmaogoodcodenotreally/androidrecomp) adds threads, C++ exceptions, a fuller OpenGL layer, and code for Unity IL2CPP games. Neither has a browser target. For a large game, look at those first. [N64Recomp](https://github.com/N64Recomp/N64Recomp) does static recompilation for Nintendo 64 games. Kalagas aims at Android libraries, which need JNI, assets and OpenGL ES around them.
 
 ## Working on it
 

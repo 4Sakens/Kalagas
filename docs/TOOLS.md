@@ -67,8 +67,12 @@ Made from `kalagas/data/tools.json`. Versions and activity checked 2026-12-17.
 | [RetDec](https://github.com/avast/retdec) | Machine code to C through LLVM. Rarely updated |  | MIT | by hand |
 | [Binary Ninja API](https://github.com/Vector35/binaryninja-api) | Scripts for the commercial Binary Ninja |  | MIT (the program itself is paid) | for developers |
 | [elfconv](https://github.com/yomaytk/elfconv) | Whole ARM64 Linux programs to WebAssembly. For Android libraries with JNI and OpenGL, use `kalagas web lift` |  | Apache-2.0 | by hand |
+| [androidrecomp (extended fork)](https://github.com/lmaogoodcodenotreally/androidrecomp) | Recompile big ARM64 Android games into desktop programs. Has threads, C++ exceptions and several libraries |  | MIT | by hand |
+| [AndroidRecomp (ARMv7)](https://github.com/jessicanataliagta/AndroidRecomp) | Run older 32-bit Android games on Windows through per-game profiles |  | MIT | by hand |
 
 - **Ghidra MCP**: Install the Ghidra extension plus its bridge
+- **androidrecomp (extended fork)**: Fork of sp00nznet/androidrecomp with 17 more commits. Desktop only: it has no browser target. Kalagas does not run it.
+- **AndroidRecomp (ARMv7)**: Translates code while the game runs, so it cannot be used for a web build. Based on PvZ2Native. The author says it is not maintained.
 
 ## Other engines
 

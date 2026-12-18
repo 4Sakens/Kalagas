@@ -873,6 +873,26 @@
    "kind": "npm",
    "use": "Collects errors from players after release",
    "npm": "@sentry/browser"
+  },
+  {
+   "id": "androidrecomp",
+   "name": "androidrecomp (extended fork)",
+   "repo": "https://github.com/lmaogoodcodenotreally/androidrecomp",
+   "role": "native",
+   "license": "MIT",
+   "kind": "manual",
+   "use": "Recompile big ARM64 Android games into desktop programs. Has threads, C++ exceptions and several libraries",
+   "note": "Fork of sp00nznet/androidrecomp with 17 more commits. Desktop only: it has no browser target. Kalagas does not run it."
+  },
+  {
+   "id": "androidrecomp-armv7",
+   "name": "AndroidRecomp (ARMv7)",
+   "repo": "https://github.com/jessicanataliagta/AndroidRecomp",
+   "role": "native",
+   "license": "MIT",
+   "kind": "manual",
+   "use": "Run older 32-bit Android games on Windows through per-game profiles",
+   "note": "Translates code while the game runs, so it cannot be used for a web build. Based on PvZ2Native. The author says it is not maintained."
   }
  ]
 }
