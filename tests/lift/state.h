@@ -24,6 +24,7 @@ static void start(Cpu *c, unsigned test, unsigned round, uint32_t info) {
     for (int i = 0; i < 31; i++) c->x[i] = pick();
     c->sp = info & 1 ? (uintptr_t)buf + 2048 : pick();
     c->tls = 0;
+    c->ex_at = c->ex_1 = c->ex_2 = 0;
     for (int i = 0; i < 64; i++) c->v[i / 2].d[i & 1] = pick();
     uint64_t f = rnd();
     c->fn = f & 1; c->fz = f >> 1 & 1; c->fc = f >> 2 & 1; c->fv = f >> 3 & 1;

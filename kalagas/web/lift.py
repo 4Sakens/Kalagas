@@ -144,45 +144,85 @@ def _hooks(methods) -> tuple[str, list[str]]:
     return "\n".join(text) + "\n", notes
 
 
+def choose(files: dict[str, Path], first: list[str]) -> list[str]:
+    """The libraries a game needs, dependencies first: the ones its main libraries link to or load by name."""
+    from .. import elf
+    data = {n: p.read_bytes() for n, p in files.items()}
+    order, busy = [], set()
+
+    def visit(name):
+        if name in busy or name not in data:
+            return
+        busy.add(name)
+        try:
+            linked = elf.parse(data[name])["needed"]
+        except Exception:
+            linked = []
+        for other in [*linked, *(n for n in data if n.encode() + b"\0" in data[name])]:
+            visit(other)
+        order.append(name)
+
+    for name in first:
+        visit(name)
+    return order
+
+
 def lift(app, out, lib=None, force=False, log=print) -> dict:
     from .scaffold import scaffold
     methods = jni.analyse(app)
     with Package(app) as pkg, tempfile.TemporaryDirectory() as tmp:
         libs = _libraries(pkg)
+        short = {n.split("/")[-1]: n for n in libs}
         if lib:
-            pick = next((n for n in libs if n.split("/")[-1] == lib), None)
-            if not pick:
-                raise KalagasError(f"no {lib} here; choose from {', '.join(n.split('/')[-1] for n in libs)}")
+            first = [lib] if isinstance(lib, str) else list(lib)
+            if missing := [n for n in first if n not in short]:
+                raise KalagasError(f"no {missing[0]} here; choose from {', '.join(short)}")
+        elif {"libmain.so", "libunity.so"} <= short.keys():
+            first = ["libmain.so"]  # Unity: this one loads the others
         else:
             home = [m["library"] for m in methods if m["library"]]
-            pick = next((n for n in libs if home and n.endswith("/" + max(set(home), key=home.count))),
-                        max(libs, key=lambda n: pkg.entries[n][1].file_size))
-        so = pkg.extract(pick, Path(tmp))
-        r = _run("lift", so, Path(tmp) / "lifted", log=log)
+            first = [next((n for n in short if home and n == max(set(home), key=home.count)),
+                          max(short, key=lambda n: pkg.entries[short[n]][1].file_size))]
+        files = {n: Path(pkg.extract(full, Path(tmp) / "so")) for n, full in short.items()}
+        chosen = choose(files, first)
+        log(f"lifting {', '.join(chosen)}")
+        r = _run("lift", *(files[n] for n in chosen), Path(tmp) / "lifted", log=log)
         done = scaffold(app, out, "native", force)
         out = Path(out)
         shutil.copytree(Path(tmp) / "lifted", out / "lifted")
+    threads = "pthread_create" in r["imports"]
+    changes = []
+    if r["gles3"]:
+        changes.append(("CMakeLists.txt", 'uses OpenGL ES 3" OFF', 'uses OpenGL ES 3" ON'))
+    if threads:
+        changes += [("CMakeLists.txt", "isolate: true in index.html\" OFF", "isolate: true in index.html\" ON"),
+                               ("index.html", "isolate: false", "isolate: true")]
+    for name, old, new in changes:
+        text = (out / name).read_text("utf-8")
+        (out / name).write_text(text.replace(old, new, 1), "utf-8")
     (out / "runtime").mkdir()
     for p in (TEMPLATES / "lift").iterdir():
         shutil.copyfile(p, out / "runtime" / p.name)
     (out / "src" / "jni_exports.c").unlink(missing_ok=True)
     load = ('JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *reserved) {\n    (void)vm; (void)reserved;\n'
-            '    kl_jni_start("/lifted/image.bin");\n    return JNI_VERSION_1_6;\n}\n')
+            f'    static const char *const libraries[] = {{{", ".join(json.dumps(n) for n in first)}, 0}};\n'
+            '    kl_jni_start("/lifted", libraries);\n    return JNI_VERSION_1_6;\n}\n')
     (out / "src" / "jni_lifted.c").write_text(
         "/* Made by Kalagas: the app's native methods, running the lifted library. */\n#include <jni.h>\n#include \"kl_jni.h\"\n\n"
         + load + "\n" + "\n".join(_wrapper(i, m) for i, m in enumerate(methods)), "utf-8")
     hooks, notes = _hooks(methods)
     (out / "src" / "hooks.c").write_text(hooks, "utf-8")
     covered = 1 - r["unsupported"] / max(r["instructions"], 1)
-    name = pick.split("/")[-1]
-    others = [n.split("/")[-1] for n in libs if n != pick]
-    notes = [f"lifted {name}: {covered:.2%} of {r['instructions']:,} instructions", *notes]
+    others = [n for n in short if n not in chosen]
+    notes = [f"lifted {', '.join(chosen)}: {covered:.2%} of {r['instructions']:,} instructions", *notes]
+    if threads:
+        notes.append("it uses threads, so the page needs isolation: that is already set up (isolate: true in index.html)")
     if r["imports_missing"]:
         notes.append(f"{len(r['imports_missing'])} imports have no web version yet and return 0: {', '.join(r['imports_missing'][:12])}")
     if others:
-        notes.append(f"not lifted: {', '.join(others)}. Only one library can be lifted at a time for now")
+        notes.append(f"not lifted: {', '.join(others)}, because nothing above asks for them by name. Add one with --lib")
     with open(out / "PORTING.md", "a", encoding="utf-8") as f:
         f.write("\n## Lifted library\n\n" + "\n".join(f"- {n}" for n in notes) + "\n- This is experimental. "
-                "C++ exceptions, setjmp and extra threads stop the game with a message that says so\n")
-    return {"library": name, "folder": str(out), "covered": covered, "missing": r["imports_missing"], "notes": notes,
+                "Anything without a web version is named once in the log\n")
+    return {"library": first[0], "libraries": chosen, "threads": threads, "folder": str(out), "covered": covered, "missing": r["imports_missing"], "notes": notes,
             "assets": done["route"]}

@@ -199,67 +199,54 @@ H(bsearch) {
 }
 
 /* Time: the library's structs hold two 64-bit numbers. */
-H(time) { uint64_t p = X(0), t = (uint64_t)time(0); if (p) k_w64(p, t); RET(t); }
-H(clock_gettime) {
-    struct timespec t;
-    int e = clock_gettime((int32_t)X(0) == 0 ? CLOCK_REALTIME : CLOCK_MONOTONIC, &t);
-    k_w64(X(1), (uint64_t)t.tv_sec);
-    k_w64(X(1) + 8, (uint64_t)t.tv_nsec);
-    RET((uint32_t)e);
-}
-H(gettimeofday) {
-    struct timeval t;
-    gettimeofday(&t, 0);
-    k_w64(X(0), (uint64_t)t.tv_sec);
-    k_w64(X(0) + 8, (uint64_t)t.tv_usec);
-    RET(0);
-}
+H(time) { uint64_t p = X(0), t = kl_date() / 1000000000u; if (p) k_w64(p, t); RET(t); }
+static void give_time(uint64_t at, uint64_t ns, uint64_t unit) { k_w64(at, ns / 1000000000u); k_w64(at + 8, ns % 1000000000u / unit); }
+H(clock_gettime) { int n = (int)X(0); give_time(X(1), n == 0 || n == 5 ? kl_date() : k_counter(), 1); RET(0); }
+H(gettimeofday) { if (X(0)) give_time(X(0), kl_date(), 1000); RET(0); }
 H(clock) { RET((uint64_t)clock() * (1000000 / CLOCKS_PER_SEC)); }
 
-/* One thread: locks always succeed, and starting a thread fails so the library can take its other path. */
 #define OK(name) H(name) { RET(0); }
-OK(pthread_mutex_init) OK(pthread_mutex_lock) OK(pthread_mutex_unlock) OK(pthread_mutex_trylock) OK(pthread_mutex_destroy)
-OK(pthread_mutexattr_init) OK(pthread_mutexattr_settype) OK(pthread_mutexattr_destroy)
-OK(pthread_cond_init) OK(pthread_cond_signal) OK(pthread_cond_broadcast) OK(pthread_cond_destroy)
-OK(pthread_rwlock_rdlock) OK(pthread_rwlock_wrlock) OK(pthread_rwlock_unlock) OK(pthread_rwlock_init) OK(pthread_rwlock_destroy)
-OK(pthread_attr_init) OK(pthread_attr_destroy) OK(pthread_attr_setdetachstate) OK(pthread_attr_setstacksize) OK(pthread_setname_np)
-OK(__cxa_atexit) OK(atexit) OK(__cxa_finalize) OK(__register_atfork) OK(__cxa_thread_atexit_impl) OK(usleep) OK(sleep) OK(nanosleep) OK(sched_yield)
-OK(sigaction) OK(signal) OK(dlopen) OK(dlsym) OK(dlclose) OK(dladdr) OK(dl_iterate_phdr) OK(__cxa_guard_release) OK(__cxa_guard_abort)
-H(pthread_cond_wait) { kl_trap(c, 0, "the library waits for another thread, and lifted code has only one"); }
-H(pthread_cond_timedwait) { RET(110); }
-H(pthread_create) {
-    static int seen;
-    if (!seen++) fputs("Kalagas: the library tried to start a thread. It was told that this failed.\n", stderr);
-    RET(11);
+OK(__cxa_atexit) OK(atexit) OK(__cxa_finalize) OK(__register_atfork)
+/* Error numbers differ between Android and WebAssembly. */
+uint32_t kl_errno(int e) {
+    static const struct { int host; uint32_t android; } map[] = {
+        {EPERM, 1}, {ENOENT, 2}, {EINTR, 4}, {EIO, 5}, {EBADF, 9}, {EAGAIN, 11}, {ENOMEM, 12}, {EACCES, 13}, {EBUSY, 16}, {EEXIST, 17},
+        {ENOTDIR, 20}, {EISDIR, 21}, {EINVAL, 22}, {EMFILE, 24}, {ENOSPC, 28}, {ESPIPE, 29}, {EPIPE, 32}, {EDOM, 33}, {ERANGE, 34},
+        {EDEADLK, 35}, {ENAMETOOLONG, 36}, {ENOSYS, 38}, {ENOTEMPTY, 39}, {EILSEQ, 84}, {ETIMEDOUT, 110}};
+    for (size_t i = 0; i < sizeof map / sizeof *map; i++) if (map[i].host == e) return map[i].android;
+    return e ? 5 : 0;
 }
-OK(pthread_join) OK(pthread_detach)
-H(pthread_self) { RET(1); }
-H(pthread_equal) { RET(X(0) == X(1)); }
-H(gettid) { RET(1); }
-H(getpid) { RET(1); }
-H(pthread_once) { uint64_t flag = X(0), fn = X(1); if (!k_r32(flag)) { k_w32(flag, 1); kl_call(c, fn); } RET(0); }
-static uint64_t keys[256];
-static unsigned n_keys = 1;
-H(pthread_key_create) { if (n_keys == 256) { RET(11); return; } k_w32(X(0), n_keys++); RET(0); }
-OK(pthread_key_delete)
-H(pthread_setspecific) { keys[X(0) & 255] = X(1); RET(0); }
-H(pthread_getspecific) { RET(keys[X(0) & 255]); }
-H(__cxa_guard_acquire) { uint64_t g = X(0); if (k_r8(g)) { RET(0); return; } k_w8(g, 1); RET(1); }
-
-H(__errno) { RET((uintptr_t)&errno); }
-H(sysconf) { RET(X(0) == 39 || X(0) == 40 ? 4096 : 1); /* page size, else one CPU */ }
+H(__errno) {
+    if (errno) { c->err = kl_errno(errno); errno = 0; }
+    RET((uintptr_t)&c->err);
+}
+H(__errno_location) { kh___errno(c); }
 H(getauxval) { RET(0); /* no optional CPU features */ }
 H(__system_property_get) { k_w8(X(1), 0); RET(0); }
-H(dlerror) { RET((uintptr_t)"not available"); }
 H(__stack_chk_fail) { kl_trap(c, 0, "the stack was overwritten"); }
 H(abort) { kl_trap(c, 0, "the library called abort"); }
 H(__assert2) { fprintf(stderr, "assertion failed: %s:%d: %s\n", (char *)P(0), (int)X(1), (char *)P(3)); kl_trap(c, 0, "assertion"); }
 H(__cxa_pure_virtual) { kl_trap(c, 0, "a pure virtual function was called"); }
-H(__cxa_throw) { kl_trap(c, 0, "a C++ exception was thrown, which lifted code cannot do yet"); }
-H(setjmp) { RET(0); }
-H(_setjmp) { RET(0); }
-H(longjmp) { kl_trap(c, 0, "longjmp, which lifted code cannot do yet"); }
-H(_longjmp) { kl_trap(c, 0, "longjmp, which lifted code cannot do yet"); }
+H(__cxa_throw) { kl_trap(c, 0, "a C++ exception was thrown, but libc++_shared.so was not lifted with this library"); }
+
+/* setjmp keeps what a call preserves; longjmp continues after the setjmp. */
+#define SETJMP(name) H(name) { \
+    uint64_t at = X(0); \
+    for (int i = 0; i < 12; i++) k_w64(at + i * 8u, X(19 + i)); \
+    k_w64(at + 96, c->sp); \
+    for (int i = 0; i < 8; i++) k_w64(at + 104 + i * 8u, c->v[8 + i].d[0]); \
+    RET(0); }
+SETJMP(setjmp) SETJMP(_setjmp) SETJMP(sigsetjmp) SETJMP(__sigsetjmp)
+#define LONGJMP(name) H(name) { \
+    uint64_t at = X(0); \
+    uint32_t v = (uint32_t)X(1); \
+    for (int i = 0; i < 12; i++) X(19 + i) = k_r64(at + i * 8u); \
+    c->sp = k_r64(at + 96); \
+    for (int i = 0; i < 8; i++) c->v[8 + i] = k_vd(k_r64(at + 104 + i * 8u)); \
+    RET(v ? v : 1); \
+    kl_call(c, X(30)); }
+LONGJMP(longjmp) LONGJMP(_longjmp) LONGJMP(siglongjmp)
+
 H(slCreateEngine) { RET(12); /* feature unsupported, so games continue without sound */ }
 H(AAudio_createStreamBuilder) { RET((uint32_t)-883); }
 
@@ -288,7 +275,11 @@ H(glShaderSource) {
     glShaderSource((GLuint)X(0), n, list, P(3));
     free(list);
 }
-H(eglGetProcAddress) { static int seen; if (!seen++) fprintf(stderr, "Kalagas: eglGetProcAddress(%s) returned nothing\n", (char *)P(0)); RET(0); }
+H(eglCreatePbufferSurface) { RET(62006); /* Emscripten's only surface */ }
+H(eglSurfaceAttrib) { RET(1); }
+H(eglCreateImage) { RET(0); }
+H(eglCreateSync) { RET(0); }
+H(eglGetProcAddress) { RET(kl_bridge_address(P(0))); }
 #else
 H(__android_log_print) { KlArgs a = kl_varargs(c, 3); RET((uint32_t)print_to(stderr, P(2), a)); fputc('\n', stderr); }
 #endif

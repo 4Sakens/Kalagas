@@ -183,7 +183,7 @@ t\\n:
         with open(tmp / "want.bin", "wb") as f:
             ran = subprocess.run([shutil.which("qemu-aarch64") or "qemu-aarch64-static", "-cpu", "max", tmp / "arm"], stdout=f, timeout=200)
         if ran.returncode:
-            word = f"{tests[(tmp / 'want.bin').stat().st_size // 800 // 12][0]:08x}"
+            word = f"{tests[(tmp / 'want.bin').stat().st_size // 816 // 12][0]:08x}"
             sys.exit(f"the emulator stopped with {ran.returncode} at {word} {names[word]}")
         subprocess.run(["clang", "-O1", "-mfma", "-DKL_EXACT_FMA", "-ffp-contract=off", "-w", *inc, HERE / "host.c", tmp / "meta.c", tmp / "lifted.c", "-lm", "-o", tmp / "host"], check=True)
         r = subprocess.run([tmp / "host", tmp / "want.bin"], capture_output=True, text=True)

@@ -16,6 +16,8 @@ pub enum Reloc {
     Relative { at: u64, value: u64 },
     /// Write the address of import `index` + addend at `at`.
     Import { at: u64, index: usize, addend: i64 },
+    /// A thread-local variable's descriptor (TLSDESC): its offset in this library's block.
+    Tls { at: u64, offset: u64 },
 }
 
 pub struct Elf {
@@ -35,6 +37,10 @@ pub struct Elf {
     pub init: Vec<u64>,
     /// Relocated pointers that land in code: vtables, callbacks, jump targets.
     pub pointers: BTreeSet<u64>,
+    /// Where execution continues after a C++ exception: catch blocks and clean-ups.
+    pub pads: BTreeSet<u64>,
+    /// Thread-local data: address, bytes with content, total bytes.
+    pub tls: (u64, u64, u64),
 }
 
 fn bytes<const N: usize>(b: &[u8], at: u64) -> Res<[u8; N]> {
@@ -64,6 +70,45 @@ struct Sleb<'a> {
     at: usize,
 }
 impl Sleb<'_> {
+    fn byte(&mut self) -> Res<u8> {
+        self.at += 1;
+        self.b.get(self.at - 1).copied().ok_or_else(|| "damaged unwind data".into())
+    }
+    fn fixed<const N: usize>(&mut self) -> Res<u64> {
+        let mut v = [0; 8];
+        v[..N].copy_from_slice(&bytes::<N>(self.b, self.at as u64)?);
+        self.at += N;
+        Ok(u64::from_le_bytes(v))
+    }
+    fn unsigned(&mut self) -> Res<u64> {
+        let (mut v, mut shift) = (0, 0);
+        loop {
+            let c = self.byte()?;
+            if shift < 64 {
+                v |= ((c & 0x7f) as u64) << shift;
+            }
+            shift += 7;
+            if c & 0x80 == 0 {
+                return Ok(v);
+            }
+        }
+    }
+    /// An encoded pointer, absolute or relative to itself.
+    fn pointer(&mut self, enc: u8) -> Res<Option<u64>> {
+        let here = self.at as u64;
+        let v = match enc & 15 {
+            0 | 4 | 12 => self.fixed::<8>()?,
+            3 => self.fixed::<4>()?,
+            11 => self.fixed::<4>()? as i32 as u64,
+            _ => return Ok(None),
+        };
+        Ok(match enc >> 4 & 7 {
+            _ if v == 0 => Some(0),
+            0 => Some(v),
+            1 => Some(here.wrapping_add(v)),
+            _ => None,
+        })
+    }
     fn next(&mut self) -> Res<i64> {
         let (mut v, mut shift) = (0i64, 0);
         loop {
@@ -95,6 +140,7 @@ impl Elf {
         }
         let (phoff, phsize, phnum) = (u64_at(f, 32)?, u16_at(f, 54)? as u64, u16_at(f, 56)? as u64);
         let (mut image, mut code, mut dynamic, mut eh) = (Vec::new(), Vec::new(), None, None);
+        let mut tls = (0, 0, 0);
         for i in 0..phnum {
             let p = phoff + i * phsize;
             let (kind, flags) = (u32_at(f, p)?, u32_at(f, p + 4)?);
@@ -118,6 +164,7 @@ impl Elf {
                     }
                 }
                 2 => dynamic = Some((va, msz)),
+                7 if fsz <= msz && msz <= MAX_IMAGE => tls = (va, fsz, msz),
                 0x6474_e550 => eh = Some(va),
                 _ => {}
             }
@@ -133,6 +180,8 @@ impl Elf {
             ranges: BTreeMap::new(),
             init: vec![],
             pointers: BTreeSet::new(),
+            pads: BTreeSet::new(),
+            tls,
         };
         if let Some((va, size)) = dynamic {
             elf.dynamic(va, size)?;
@@ -233,6 +282,11 @@ impl Elf {
                         self.relocs.push(Reloc::Import { at, index: i, addend });
                     }
                 }
+                1031 => {
+                    let value = self.symbols.get(sym as usize).map_or(0, |s| s.value);
+                    let offset = value.wrapping_add(addend as u64);
+                    self.relocs.push(Reloc::Tls { at, offset });
+                }
                 other => eprintln!("warning: relocation type {other} at {at:#x} is not supported"),
             }
         }
@@ -312,30 +366,82 @@ impl Elf {
         let ptr = if enc[1] & 15 == 0xc || enc[1] & 15 == 4 { 8 } else { 4 };
         let count = u32_at(b, h + 4 + ptr)? as u64;
         let mut found = vec![];
+        let mut pads = BTreeSet::new();
         for i in 0..count {
             let p = h + 8 + ptr + i * 8;
             let start = h.wrapping_add(u32_at(b, p)? as i32 as u64);
             let fde = h.wrapping_add(u32_at(b, p + 4)? as i32 as u64);
             let cie = (fde + 4).wrapping_sub(u32_at(b, fde + 4)? as u64);
-            let size = match pointer_encoding(b, cie)? & 15 {
+            let (code_enc, lsda_enc) = encodings(b, cie)?;
+            let size = match code_enc & 15 {
                 0x3 | 0xb => u32_at(b, fde + 12)? as u64,
                 0x0 | 0x4 | 0xc => u64_at(b, fde + 16)?,
                 _ => continue,
             };
             if self.is_code(start) && size >= 4 {
                 found.push((start, start + size));
+                if lsda_enc != 0xff {
+                    let at = fde + 8 + if matches!(code_enc & 15, 3 | 11) { 8 } else { 16 };
+                    // Damage here only costs exceptions in this one function.
+                    if let Ok(list) = landing_pads(b, at, lsda_enc, start) {
+                        pads.extend(list.into_iter().filter(|&p| self.is_code(p)));
+                    }
+                }
             }
         }
         self.ranges.extend(found);
+        self.pads = pads;
         Ok(())
     }
 }
 
-fn pointer_encoding(b: &[u8], cie: u64) -> Res<u8> {
+/// Addresses in an LSDA's call-site table. `at` is the augmentation data of the function's FDE.
+fn landing_pads(b: &[u8], at: u64, enc: u8, start: u64) -> Res<Vec<u64>> {
+    let mut s = Sleb { b, at: at as usize };
+    if s.unsigned()? == 0 {
+        return Ok(vec![]);
+    }
+    let here = s.at as u64;
+    let Some(table) = s.pointer(enc)?.filter(|&p| p != here && p != 0) else {
+        return Ok(vec![]);
+    };
+    let mut s = Sleb { b, at: table as usize };
+    let base = match s.byte()? {
+        0xff => start,
+        e => s.pointer(e)?.unwrap_or(start),
+    };
+    if s.byte()? != 0xff {
+        s.unsigned()?; // where the type table ends
+    }
+    let enc = s.byte()?;
+    let len = s.unsigned()? as usize;
+    let end = s.at.checked_add(len).filter(|&e| e <= b.len()).ok_or("damaged exception table")?;
+    let mut out = vec![];
+    while s.at < end {
+        let mut v = [0u64; 3];
+        for x in &mut v {
+            *x = match enc & 15 {
+                1 => s.unsigned()?,
+                2 | 10 => s.fixed::<2>()?,
+                3 | 11 => s.fixed::<4>()?,
+                _ => return Err("unusual exception table".into()),
+            };
+        }
+        s.unsigned()?; // what to do there
+        if v[2] != 0 {
+            out.push(base.wrapping_add(v[2]));
+        }
+    }
+    Ok(out)
+}
+
+/// How a CIE's functions write their code and exception table pointers (0xff: no exception table).
+fn encodings(b: &[u8], cie: u64) -> Res<(u8, u8)> {
     let aug = text(b, cie + 9)?;
     if !aug.starts_with('z') {
-        return Ok(0);
+        return Ok((0, 0xff));
     }
+    let (mut code, mut lsda) = (0, 0xff);
     let mut s = Sleb {
         b,
         at: cie as usize + 10 + aug.len(),
@@ -347,13 +453,13 @@ fn pointer_encoding(b: &[u8], cie: u64) -> Res<u8> {
         let v = *b.get(s.at).ok_or("damaged unwind data")?;
         s.at += 1;
         match c {
-            'R' => return Ok(v),
+            'R' => code = v,
             'P' => s.at += if matches!(v & 15, 0 | 4 | 12) { 8 } else { 4 },
-            'L' => {}
+            'L' => lsda = v,
             _ => s.at -= 1, // S and B carry no data
         }
     }
-    Ok(0)
+    Ok((code, lsda))
 }
 
 /// Android's APS2 packed relocations.

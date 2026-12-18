@@ -1,6 +1,6 @@
 [package]
 name = "kalagas-lift"
-version = "0.2.0"
+version = "0.3.0"
 edition = "2021"
 rust-version = "1.74"
 description = "Turns ARM64 Android libraries into portable C that also builds for WebAssembly"

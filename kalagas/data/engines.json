@@ -640,7 +640,7 @@
    "web": {
     "route": "native",
     "effort": 4,
-    "outcome": "If one 64-bit ARM library holds the game, the experimental recompiler may run it as it is. Otherwise the code has to be rebuilt by hand. Check first for public source",
+    "outcome": "The experimental recompiler may run 64-bit ARM libraries as they are, threads and C++ exceptions included. Otherwise the code has to be rebuilt by hand. Check first for public source",
     "steps": [
      "kalagas web lift {app} --scan",
      "kalagas web lift {app} -o web",
@@ -652,7 +652,7 @@
      "Rust"
     ],
     "blockers": [
-     "Threads, C++ exceptions and OpenSL ES sound do not work in lifted code yet",
+     "OpenSL ES and AAudio sound do not work in lifted code yet",
      "Games split over several libraries need more work"
     ]
    }

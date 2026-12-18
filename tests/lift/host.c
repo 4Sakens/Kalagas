@@ -5,7 +5,8 @@
 extern void (*const tests[])(Cpu *);
 extern const uint32_t infos[], raw[];
 extern const unsigned count;
-uint64_t kl_img;
+uint64_t kl_img[1];
+int kl_wide;
 void kl_trap(Cpu *c, uint32_t at, const char *why) { (void)c; printf("trap %x %s\n", at, why); exit(3); }
 void kl_call(Cpu *c, uint64_t a) { (void)c; (void)a; abort(); }
 uint64_t k_counter(void) { return 0; }

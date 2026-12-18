@@ -38,11 +38,11 @@ Run `python -m kalagas report APP` first when the person asks whether a port is 
 
 ## Lifting a native library
 
-1. `python -m kalagas web lift APP --scan`. Good signs: coverage near 100%, few missing imports, one game library.
+1. `python -m kalagas web lift APP --scan`. Good signs: coverage near 100%, few missing imports.
 2. `python -m kalagas web lift APP -o web`, then build it as the command says.
 3. Check `src/hooks.c`. The connections are guesses from method names.
 4. Open the page with `?debug` and fix what the log names, one thing at a time: Java methods in `index.html`, then missing imports.
-5. If it needs threads, exceptions or several libraries, say so and choose another route. `docs/LIFT.md` lists the limits.
+5. Threads, C++ exceptions and several libraries work. For a freeze, read the log first: it says when `KALAGAS_POOL` is too small. `docs/LIFT.md` has a section on big games and lists the limits. No Unity game has been tried.
 
 ## Rebuilding by hand
 

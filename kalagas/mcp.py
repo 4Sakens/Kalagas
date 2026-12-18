@@ -45,7 +45,7 @@ TOOLS = [
     tool("web_scaffold", "Create a web port starter that fits the engine. Read PORTING.md in the result.",
          {"app": S, "out": S, "route": {"enum": ["html5", "native", "unity", "godot", "libgdx", "java", "flash"]}}, ["app", "out"], False),
     tool("web_lift_scan", "How much of the app's ARM64 code the recompiler can turn into WebAssembly, and which imports are missing.", {"app": S}, ["app"]),
-    tool("web_lift", "Experimental: recompile the app's ARM64 library into a browser port. Read PORTING.md in the result.",
+    tool("web_lift", "Experimental: recompile the app's ARM64 libraries into a browser port. Finds the libraries by itself; lib picks another to start from. Read PORTING.md in the result.",
          {"app": S, "out": S, "lib": S}, ["app", "out"], False),
     tool("web_test", "Open a web build in a real browser and report errors, speed, memory and a screenshot.",
          {"folder": S, "out": S, "seconds": {"type": "number", "minimum": 0, "maximum": 120}, "script": S}, ["folder", "out"], False),

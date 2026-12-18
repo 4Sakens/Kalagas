@@ -8,7 +8,7 @@ Checked in December 2026. The automated tests run on Linux, Windows and macOS; e
 | Decompile, translate, rebuild, sign, decompile again | Run end to end with Apktool 3.0.3 and Android's apksigner |
 | JNI bridge and Android shims | Compiled with Emscripten 3.1.6 and run with AddressSanitizer |
 | Native and HTML5 starters | Built and run in desktop Chrome: drawing, sound unlock, split files, thread isolation, keyboard to touch |
-| Recompiler (`web lift`) | Every supported instruction compared with an emulator; real libraries run natively and as WebAssembly; a test app run in Chrome. See [LIFT.md](LIFT.md) |
+| Recompiler (`web lift`) | Every supported instruction compared with an emulator; real libraries run natively and as WebAssembly; two test apps run in Chrome, one with threads, C++ exceptions and two libraries. See [LIFT.md](LIFT.md) |
 | `report`, `compare`, `web test`, `web optimize`, `web deploy` | Automated tests. The GitHub Pages workflow itself has not been run |
 | MCP server | Automated test of a full session |
 
@@ -21,7 +21,7 @@ These stages are written from each tool's documentation or source code and still
 - AssetRipper, Cpp2IL, Il2CppInspectorRedux, Godot RE Tools, UndertaleModTool, hermes-dec
 - The Unity, Godot, libGDX and Java web starters, which need those editors or Gradle
 - Decompiling and rebuilding on Windows and macOS
-- A real iPad, and any full commercial game
+- A real iPad, and any full commercial game, including Unity ones
 
 The `Tools` workflow in GitHub Actions is written to run JADX, APKEditor and uber-apk-signer on all three systems. It only starts by hand, from the Actions tab, and has not been run yet.
 

@@ -12,16 +12,51 @@ typedef struct Cpu {
     uint64_t x[31], sp, tls;
     V v[32];
     uint8_t fn, fz, fc, fv;
+    uint64_t ex_at, ex_1, ex_2; /* what the last load-exclusive saw */
+    uint64_t go;                /* unwinding to this address; 0 when not */
+    volatile uint32_t stop;     /* 1: unwinding, 2: a signal waits */
+    uint32_t err;               /* the library's errno */
+    struct KlThread *thread;
 } Cpu;
 typedef struct { uint32_t at; void (*fn)(Cpu *); } KlFn;
 typedef struct { const char *name; void (*fn)(Cpu *); } KlImport;
 typedef struct { const char *name; uint32_t at; } KlExport;
+typedef struct {
+    const char *name;
+    const KlFn *functions; unsigned function_count;
+    const KlImport *imports; unsigned import_count;
+    const KlExport *exports;
+    const uint32_t *init; unsigned init_count;
+    const uint32_t *pads; unsigned pad_count; /* where unwinding may continue */
+    uint32_t tls, tls_stored, tls_size;
+} KlModule;
+extern const KlModule kl_modules[];
+extern const unsigned kl_module_count;
+extern const KlImport kl_names[]; /* every bridge by name, for dlsym */
 
-extern uint64_t kl_img;                       /* where the library's memory image lives */
+extern uint64_t kl_img[];                     /* where each library's memory image lives */
 void kl_call(Cpu *c, uint64_t address);       /* call through a function pointer */
 void kl_trap(Cpu *c, uint32_t at, const char *why) __attribute__((noreturn, cold));
-void kl_missing(Cpu *c, unsigned import, int *seen);
+void kl_missing(Cpu *c, const char *name, int *seen);
 #define k_trap kl_trap
+int kl_stop(Cpu *c);    /* after a call with c->stop set: 1 if the caller must return too */
+void kl_settle(Cpu *c); /* unwinding is over */
+void kl_signals(Cpu *c); /* run handlers of signals that arrived */
+void kl_svc(Cpu *c);
+#define K_RARE(x) __builtin_expect(!!(x), 0)
+#if defined __EMSCRIPTEN__ && !defined __EMSCRIPTEN_PTHREADS__
+#define KL_THREADS 0
+#define KL_LOCAL
+#else
+#define KL_THREADS 1
+#define KL_LOCAL _Thread_local
+#endif
+#if defined __EMSCRIPTEN_PTHREADS__
+int kl_on_main(Cpu *c, void (*fn)(Cpu *)); /* from another thread: runs fn there and returns 1 */
+#define KL_MAIN(fn) if (kl_on_main(c, fn)) return;
+#else
+#define KL_MAIN(fn)
+#endif
 
 #define K static inline __attribute__((always_inline, unused))
 #define K_DUP(v, f, n, e) { v = k_vd(0); for (int i = 0; i < (n); i++) v.f[i] = e; }
@@ -37,6 +72,54 @@ K_MEM(8) K_MEM(16) K_MEM(32) K_MEM(64)
 K V k_rv(uint64_t a) { V v; memcpy(&v, (const void *)(uintptr_t)a, 16); return v; }
 K void k_wv(uint64_t a, V v) { memcpy((void *)(uintptr_t)a, &v, 16); }
 K V k_vd(uint64_t x) { V v; v.d[0] = x; v.d[1] = 0; return v; }
+
+/* ---- atomics ---- */
+K void k_fence(void) { __atomic_thread_fence(__ATOMIC_SEQ_CST); }
+#define K_ATOMIC(n) \
+    K uint##n##_t *k_at##n(uint64_t a) { return (uint##n##_t *)(uintptr_t)a; } \
+    K uint64_t k_lda##n(uint64_t a) { return __atomic_load_n(k_at##n(a), __ATOMIC_SEQ_CST); } \
+    K void k_stl##n(uint64_t a, uint64_t v) { __atomic_store_n(k_at##n(a), (uint##n##_t)v, __ATOMIC_SEQ_CST); } \
+    K uint64_t k_ldx##n(Cpu *c, uint64_t a) { c->ex_at = a; return c->ex_1 = k_lda##n(a); } \
+    K uint64_t k_cas##n(uint64_t a, uint64_t old, uint64_t v) { \
+        uint##n##_t e = (uint##n##_t)old; \
+        __atomic_compare_exchange_n(k_at##n(a), &e, (uint##n##_t)v, 0, __ATOMIC_SEQ_CST, __ATOMIC_SEQ_CST); return e; } \
+    K uint32_t k_stx##n(Cpu *c, uint64_t a, uint64_t v) { /* 0 is success */ \
+        if (c->ex_at != a) return 1; \
+        c->ex_at = 0; \
+        return k_cas##n(a, c->ex_1, v) != c->ex_1; } \
+    K uint64_t k_swp##n(uint64_t a, uint64_t v) { return __atomic_exchange_n(k_at##n(a), (uint##n##_t)v, __ATOMIC_SEQ_CST); } \
+    K uint64_t k_add##n(uint64_t a, uint64_t v) { return __atomic_fetch_add(k_at##n(a), (uint##n##_t)v, __ATOMIC_SEQ_CST); } \
+    K uint64_t k_clr##n(uint64_t a, uint64_t v) { return __atomic_fetch_and(k_at##n(a), (uint##n##_t)~v, __ATOMIC_SEQ_CST); } \
+    K uint64_t k_eor##n(uint64_t a, uint64_t v) { return __atomic_fetch_xor(k_at##n(a), (uint##n##_t)v, __ATOMIC_SEQ_CST); } \
+    K uint64_t k_set##n(uint64_t a, uint64_t v) { return __atomic_fetch_or(k_at##n(a), (uint##n##_t)v, __ATOMIC_SEQ_CST); } \
+    K_PICK(n, smax, int, >) K_PICK(n, smin, int, <) K_PICK(n, umax, uint, >) K_PICK(n, umin, uint, <)
+#define K_PICK(n, name, T, OP) \
+    K uint64_t k_##name##n(uint64_t a, uint64_t v) { \
+        for (uint64_t old = k_lda##n(a);;) { \
+            uint64_t next = (T##n##_t)old OP (T##n##_t)v ? old : v, seen = k_cas##n(a, old, next); \
+            if (seen == old) return old; \
+            old = seen; } }
+K_ATOMIC(8) K_ATOMIC(16) K_ATOMIC(32) K_ATOMIC(64)
+K void k_ldxp32(Cpu *c, uint64_t a, uint64_t *x, uint64_t *y) { uint64_t v = k_ldx64(c, a); *x = (uint32_t)v; *y = v >> 32; }
+K uint32_t k_stxp32(Cpu *c, uint64_t a, uint64_t x, uint64_t y) { return k_stx64(c, a, (uint32_t)x | y << 32); }
+/* 16 bytes at once need a lock, which only other 16-byte exclusives respect. */
+extern int kl_wide;
+K void k_lock(void) { while (__atomic_exchange_n(&kl_wide, 1, __ATOMIC_ACQUIRE)) {} }
+K void k_unlock(void) { __atomic_store_n(&kl_wide, 0, __ATOMIC_RELEASE); }
+K void k_ldxp64(Cpu *c, uint64_t a, uint64_t *x, uint64_t *y) {
+    k_lock();
+    *x = c->ex_1 = k_r64(a); *y = c->ex_2 = k_r64(a + 8); c->ex_at = a;
+    k_unlock();
+}
+K uint32_t k_stxp64(Cpu *c, uint64_t a, uint64_t x, uint64_t y) {
+    if (c->ex_at != a) return 1;
+    c->ex_at = 0;
+    k_lock();
+    int ok = k_r64(a) == c->ex_1 && k_r64(a + 8) == c->ex_2;
+    if (ok) { k_w64(a, x); k_w64(a + 8, y); }
+    k_unlock();
+    return !ok;
+}
 
 /* ---- integer ---- */
 #define K_INT(n, half) \

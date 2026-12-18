@@ -6,6 +6,7 @@
 #include "kl_rt.h"
 #include <ctype.h>
 #include <locale.h>
+#include <malloc.h>
 #include <math.h>
 #include <stdlib.h>
 #include <strings.h>

@@ -263,7 +263,7 @@ def parser():
     c = act("lift", "experimental: recompile the app's ARM64 library for the browser (needs Rust)")
     c.add_argument("app")
     c.add_argument("-o", "--out", default="web")
-    c.add_argument("--lib", help="library to lift; by default the one with the native methods")
+    c.add_argument("--lib", action="append", help="library the app loads; repeat for more. What it needs is added by itself")
     c.add_argument("--scan", action="store_true", help="only report how much can be lifted")
     c.add_argument("--force", action="store_true")
     c = act("serve", "local server with the right headers")

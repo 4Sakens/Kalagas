@@ -59,7 +59,7 @@ A browser cannot run an APK or a `.so` file directly. Native games need their co
 
 ### The recompiler
 
-`kalagas web lift` translates an app's ARM64 `.so` into C, and Emscripten turns that into WebAssembly. A small OpenGL test app runs in Chrome this way from its unmodified library, and so do real libraries such as libwebp and zstd. Larger games will run into limits: no threads, no C++ exceptions, and one library at a time. [docs/LIFT.md](docs/LIFT.md) has the details and the numbers.
+`kalagas web lift` translates an app's ARM64 `.so` into C, and Emscripten turns that into WebAssembly. A small OpenGL test app runs in Chrome this way from its unmodified library, and so do real libraries such as libwebp and zstd. It handles what big games use: threads, C++ exceptions, several libraries, and drawing from other threads. A test game with all of those runs in Chrome. No commercial or Unity game has been tried, and sound through OpenSL ES does not work yet. [docs/LIFT.md](docs/LIFT.md) has the details and the numbers.
 
 ### Check and publish
 
@@ -79,7 +79,7 @@ Kalagas drives or recommends AssetRipper, UnityPy, Cpp2IL, Il2CppInspectorRedux,
 
 ## Status
 
-Version 0.2. [docs/STATUS.md](docs/STATUS.md) says what has been tested and what has not, and [docs/FEATURES.md](docs/FEATURES.md) lists every feature.
+Version 0.3. [docs/STATUS.md](docs/STATUS.md) says what has been tested and what has not, and [docs/FEATURES.md](docs/FEATURES.md) lists every feature.
 
 ## Use it fairly
 

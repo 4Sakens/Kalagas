@@ -94,7 +94,18 @@ static void arrays(Cpu *c, unsigned what, unsigned type) {
 }
 
 /* Slot numbers come from the JNI specification. */
+static void dispatch(Cpu *c, unsigned n);
+#ifdef __EMSCRIPTEN_PTHREADS__
+#include <emscripten/threading.h>
+static void there(int c, int n) { dispatch((Cpu *)c, (unsigned)n); }
+#endif
 static void dispatch(Cpu *c, unsigned n) {
+#ifdef __EMSCRIPTEN_PTHREADS__
+    if (!emscripten_is_main_runtime_thread()) { /* the Java side is JavaScript on the page's main thread */
+        emscripten_sync_run_in_main_runtime_thread(EM_FUNC_SIG_VII, there, (int)c, (int)n);
+        return;
+    }
+#endif
     if (n >= SLOTS) { /* JavaVM */
         n -= SLOTS;
         if (n == 4 || n == 6 || n == 7) k_w64(X(1), guest_env);
@@ -178,7 +189,7 @@ static void dispatch(Cpu *c, unsigned n) {
     }
 }
 
-int kl_jni_start(const char *image) {
+int kl_jni_start(const char *folder, const char *const *libraries) {
     static uint64_t code[SLOTS + 8]; /* addresses that mean "JNI function n" */
     if (env) return 1;
     env = kalagas_jni_env();
@@ -192,9 +203,12 @@ int kl_jni_start(const char *image) {
     guest_env = (uintptr_t)&env_object;
     guest_vm = (uintptr_t)&vm_object;
     kl_set_jni((uintptr_t)code, SLOTS + 8, dispatch);
-    if (!kl_load(image)) return 0;
-    uint64_t f = kl_export("JNI_OnLoad");
-    if (f) {
+    if (!kl_load(folder)) return 0;
+    for (; *libraries; libraries++) {
+        int m = 0;
+        while ((unsigned)m < kl_module_count && strcmp(kl_modules[m].name, *libraries)) m++;
+        uint64_t f = (unsigned)m < kl_module_count ? kl_find(m, "JNI_OnLoad") : 0;
+        if (!f) continue;
         kl_cpu.x[0] = guest_vm;
         kl_cpu.x[1] = 0;
         kl_invoke(f);

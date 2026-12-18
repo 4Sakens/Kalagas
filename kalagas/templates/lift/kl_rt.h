@@ -1,22 +1,26 @@
 /* Using a lifted library from ordinary C:
- *     kl_load("image.bin");
+ *     kl_load("lifted");
+ *     kl_attach(&kl_cpu);
  *     kl_cpu.x[0] = 2; kl_cpu.x[1] = 3;          // arguments: x0-x7, and v0-v7 for floats
  *     kl_invoke(kl_export("add"));
  *     int r = (int)kl_cpu.x[0];                  // result: x0 or v0 */
 #pragma once
 #include "kl.h"
 #include <stdio.h>
-extern Cpu kl_cpu;
-extern const KlFn kl_functions[];
-extern const KlImport kl_imports[];
-extern const KlExport kl_exports[];
-extern const uint32_t kl_init[];
-extern const unsigned kl_function_count, kl_import_count, kl_init_count;
-int kl_load(const char *path);
+extern KL_LOCAL Cpu kl_cpu; /* one for each thread */
+int kl_load(const char *folder); /* reads image_0.bin and so on */
 uint64_t kl_export(const char *name);
+uint64_t kl_find(int module, const char *name); /* module -1: all */
+uint64_t kl_bridge_address(const char *name);
+int kl_module_of(uint64_t address);
+const KlExport *kl_near(int module, uint32_t at);
+uint64_t kl_date(void);  /* nanoseconds since 1970 */
+uint64_t k_counter(void); /* nanoseconds on a clock that never jumps */
+void kl_attach(Cpu *c);
 void kl_invoke(uint64_t address);
 void kl_set_jni(uint64_t low, unsigned count, void (*fn)(Cpu *, unsigned));
 FILE *kl_file(uint64_t p);
+uint32_t kl_errno(int host); /* the number the library knows this error by */
 
 /* Reads variable arguments: either straight from a call, or from a guest va_list. */
 typedef struct { const Cpu *c; int gp, fp; uint64_t stack, list; } KlArgs;

@@ -14,11 +14,13 @@ pub trait Target {
     /// Statement that jumps to an address inside or outside the current function.
     fn jump(&mut self, to: u64) -> String;
     /// Statement that calls the function at an address and comes back.
-    fn call(&mut self, to: u64) -> String;
+    fn call(&mut self, to: u64, back: u64) -> String;
     /// Statements for `br`: a jump table or a tail call.
     fn jump_reg(&mut self, value: &str) -> String;
     fn call_reg(&mut self, value: &str) -> String;
     fn ret(&mut self) -> String;
+    /// Statements for `svc`: ask the kernel.
+    fn system(&mut self) -> String;
 }
 
 #[derive(Default)]
@@ -322,7 +324,7 @@ impl<'a> Emit<'a> {
             if self.bit(31) {
                 self.regs.x.insert(30);
                 o!(self, "x30=img+{:#x}u;", pc + 4);
-                let c = self.target.call(to);
+                let c = self.target.call(to, pc + 4);
                 self.out += &c;
                 return Some(Flow::Next);
             }
@@ -369,7 +371,14 @@ impl<'a> Emit<'a> {
                     self.out.push('}');
                     return Some(Flow::Next);
                 }
+                (2, _) if n != 30 => {
+                    let r = self.x(n);
+                    let j = self.target.jump_reg(&r);
+                    self.out += &j;
+                    return Some(Flow::End);
+                }
                 (2, _) => {
+                    self.regs.x.insert(30);
                     let r = self.target.ret();
                     self.out += &r;
                     return Some(Flow::End);
@@ -377,8 +386,14 @@ impl<'a> Emit<'a> {
                 _ => return None,
             }
         }
-        if w & 0xffff_f01f == 0xd503_201f || w & 0xffff_f0ff == 0xd503_30bf || w & 0xffff_f01f == 0xd503_301f {
-            return Some(Flow::Next); // hints and barriers
+        if w & 0xffff_f01f == 0xd503_201f {
+            return Some(Flow::Next); // hints
+        }
+        if w & 0xffff_f01f == 0xd503_301f {
+            if matches!(self.f(7, 5), 4 | 5) {
+                o!(self, "k_fence();"); // dsb, dmb
+            }
+            return Some(Flow::Next);
         }
         if w & 0xffff_ffe0 == 0xd53b_d040 {
             self.set(self.rd(), true, "c->tls");
@@ -397,6 +412,11 @@ impl<'a> Emit<'a> {
         }
         if w & 0xffff_ffe0 == 0xd53b_e000 {
             self.set(self.rd(), true, "1000000000u"); // cntfrq_el0
+            return Some(Flow::Next);
+        }
+        if w == 0xd400_0001 {
+            let s = self.target.system();
+            self.out += &s;
             return Some(Flow::Next);
         }
         if w & 0xffe0_001f == 0xd420_0000 {
@@ -702,7 +722,8 @@ impl<'a> Emit<'a> {
         Some(Flow::Next)
     }
 
-    /// Exclusives, acquire/release and compare-and-swap. One thread, so a store-exclusive always succeeds.
+    /// Exclusives, acquire/release and compare-and-swap. A store-exclusive becomes a compare-and-swap
+    /// against the value its load saw, which works across threads.
     fn exclusive(&mut self) -> Option<Flow> {
         let (t, n, s, t2) = (self.rd(), self.rn(), self.rm(), self.f(14, 10));
         let size = self.f(31, 30);
@@ -711,33 +732,32 @@ impl<'a> Emit<'a> {
         let (o2, l, o1) = (self.bit(23), self.bit(22), self.bit(21));
         if !o2 && o1 && size >= 2 {
             let w = if size == 3 { 64 } else { 32 };
-            let step = w / 8;
             if l {
-                o!(self, "{{uint64_t a={a},t1=k_r{w}(a),t2=k_r{w}(a+{step});");
+                o!(self, "{{uint64_t t1,t2;k_ldxp{w}(c,{a},&t1,&t2);");
                 self.set(t, true, "t1");
                 self.set(t2, true, "t2");
                 o!(self, "}}");
             } else {
                 let (v1, v2) = (self.x(t), self.x(t2));
-                o!(self, "k_w{w}({a},{v1});k_w{w}({a}+{step},{v2});");
-                self.set(s, false, "0");
+                self.set(s, false, &format!("k_stxp{w}(c,{a},{v1},{v2})"));
             }
         } else if o2 && o1 {
             if t2 != 31 {
                 return None;
             }
             let (cmp, new) = (self.x(s), self.x(t));
-            o!(self, "{{uint64_t a={a},t=k_r{w}(a);if(t==(uint{w}_t){cmp})k_w{w}(a,{new});");
-            self.set(s, true, "t");
-            o!(self, "}}");
+            self.set(s, true, &format!("k_cas{w}({a},{cmp},{new})"));
         } else if !o1 {
-            if l {
-                self.set(t, true, &format!("k_r{w}({a})"));
-            } else {
-                let v = self.x(t);
-                o!(self, "k_w{w}({a},{v});");
-                if !o2 {
-                    self.set(s, false, "0");
+            match (l, o2) {
+                (true, true) => self.set(t, true, &format!("k_lda{w}({a})")),
+                (true, false) => self.set(t, true, &format!("k_ldx{w}(c,{a})")),
+                (false, true) => {
+                    let v = self.x(t);
+                    o!(self, "k_stl{w}({a},{v});");
+                }
+                (false, false) => {
+                    let v = self.x(t);
+                    self.set(s, false, &format!("k_stx{w}(c,{a},{v})"));
                 }
             }
         } else {
@@ -752,25 +772,16 @@ impl<'a> Emit<'a> {
         let w = 8 << size;
         let a = self.xsp(n);
         if o3 && opc == 4 {
-            self.set(t, true, &format!("k_r{w}({a})")); // ldapr
+            self.set(t, true, &format!("k_lda{w}({a})")); // ldapr
             return Some(Flow::Next);
         }
         let v = self.x(s);
-        let e = match (o3, opc) {
-            (true, 0) => "b".to_string(),
-            (false, 0) => "t+b".into(),
-            (false, 1) => "t&~b".into(),
-            (false, 2) => "t^b".into(),
-            (false, 3) => "t|b".into(),
-            (false, 4) => format!("(int{w}_t)t>(int{w}_t)b?t:b"),
-            (false, 5) => format!("(int{w}_t)t<(int{w}_t)b?t:b"),
-            (false, 6) => "t>b?t:b".into(),
-            (false, 7) => "t<b?t:b".into(),
+        let op = match (o3, opc) {
+            (true, 0) => "swp",
+            (false, _) => ["add", "clr", "eor", "set", "smax", "smin", "umax", "umin"][opc as usize],
             _ => return None,
         };
-        o!(self, "{{uint64_t a={a};uint{w}_t t=k_r{w}(a),b=(uint{w}_t){v};k_w{w}(a,{e});");
-        self.set(t, true, "t");
-        o!(self, "}}");
+        self.set(t, true, &format!("k_{op}{w}({a},{v})"));
         Some(Flow::Next)
     }
 

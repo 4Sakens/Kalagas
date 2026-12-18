@@ -26,23 +26,33 @@ __android_log_print !
 __android_log_vprint !
 __android_log_write i:ipp
 __assert2 !
+__ctype_get_mb_cur_max !
 __cxa_atexit !
+__cxa_demangle !
 __cxa_finalize !
 __cxa_guard_abort !
 __cxa_guard_acquire !
 __cxa_guard_release !
 __cxa_pure_virtual !
+__cxa_thread_atexit !
 __cxa_thread_atexit_impl !
 __cxa_throw !
 __errno !
+__errno_location !
+__gnu_strerror_r !
 __isoc99_sscanf !
 __memcpy_chk p:ppzz
 __memmove_chk p:ppzz
 __memset_chk p:pizz
+__open_2 !
+__read_chk !
 __register_atfork !
+__sF =
+__sigsetjmp !
 __snprintf_chk !
 __sprintf_chk !
 __stack_chk_fail !
+__stack_chk_guard =
 __strcat_chk p:ppz
 __strchr_chk p:piz
 __strcpy_chk p:ppz
@@ -59,11 +69,17 @@ _longjmp !
 _setjmp !
 abort !
 abs i:i
+accept !
+accept4 !
 access i:pi
 acos d:d
 acosf f:f
 acosh d:d
 aligned_alloc p:zz
+android_dlopen_ext !
+android_set_abort_message !
+arc4random !
+arc4random_buf !
 asin d:d
 asinf f:f
 asinh d:d
@@ -78,45 +94,54 @@ atof d:p
 atoi i:p
 atol l:p
 atoll l:p
+bcmp i:ppz
+bind !
 bsearch !
+btowc !
 bzero v:pz
 calloc p:zz
 cbrt d:d
 cbrtf f:f
 ceil d:d
 ceilf f:f
+chdir !
+chmod !
 clearerr v:F
 clock !
+clock_getres !
 clock_gettime !
+clock_nanosleep !
+close !
+closedir !
+connect !
 copysign d:dd
 copysignf f:ff
 cos d:d
 cosf f:f
 cosh d:d
 coshf f:f
+creat !
+difftime !
 dl_iterate_phdr !
 dladdr !
 dlclose !
 dlerror !
 dlopen !
 dlsym !
+dlvsym !
 drand48 d:
+dup !
+dup2 !
+duplocale !
 eglBindAPI u:u
-eglBindTexImage u:ppi
 eglChooseConfig u:pppip
-eglClientWaitSync i:ppil
-eglCopyBuffers u:ppp
 eglCreateContext p:pppp
-eglCreateImage p:ppupp
-eglCreatePbufferFromClientBuffer p:puppp
-eglCreatePbufferSurface p:ppp
-eglCreatePixmapSurface p:pppp
-eglCreateSync p:pup
+eglCreateImage !
+eglCreatePbufferSurface !
+eglCreateSync !
 eglCreateWindowSurface p:pppp
 eglDestroyContext u:pp
-eglDestroyImage u:pp
 eglDestroySurface u:pp
-eglDestroySync u:pp
 eglGetConfigAttrib u:ppip
 eglGetConfigs u:ppip
 eglGetCurrentContext p:
@@ -125,24 +150,27 @@ eglGetCurrentSurface p:i
 eglGetDisplay p:p
 eglGetError i:
 eglGetProcAddress !
-eglGetSyncAttrib u:ppip
 eglInitialize u:ppp
 eglMakeCurrent u:pppp
 eglQueryAPI u:
 eglQueryContext u:ppip
 eglQueryString p:pi
 eglQuerySurface u:ppip
-eglReleaseTexImage u:ppi
 eglReleaseThread u:
-eglSurfaceAttrib u:ppii
+eglSurfaceAttrib !
 eglSwapBuffers u:pp
 eglSwapInterval u:pi
 eglTerminate u:p
 eglWaitClient u:
 eglWaitGL u:
 eglWaitNative u:i
-eglWaitSync u:ppi
+environ =
+epoll_create !
+epoll_create1 !
+epoll_ctl !
+epoll_wait !
 erf d:d
+eventfd !
 exit v:i
 exp d:d
 exp2 d:d
@@ -152,15 +180,20 @@ expm1 d:d
 expm1f f:f
 fabs d:d
 fabsf f:f
+fchmod !
 fclose i:F
+fcntl !
+fdatasync !
 fdim d:dd
 fdimf f:ff
+fdopen p:ip
 feof i:F
 ferror i:F
 fflush i:F
 fgetc i:F
 fgets p:piF
 fileno i:F
+flock !
 floor d:d
 floorf f:f
 fma d:ddd
@@ -172,80 +205,115 @@ fminf f:ff
 fmod d:dd
 fmodf f:ff
 fopen p:pp
+fork !
 fprintf !
 fputc i:iF
 fputs i:pF
 fread z:pzzF
 free v:p
+freeaddrinfo !
+freeifaddrs !
+freelocale !
+freopen p:ppp
 frexp d:dp
 frexpf f:fp
 fseek i:Fli
 fseeko i:Fli
+fstat !
+fstat64 !
+fstatat !
+fstatat64 !
+fstatfs !
+fsync !
 ftell l:F
 ftello l:F
+ftruncate !
+ftruncate64 !
 fwrite z:pzzF
+gai_strerror !
+get_nprocs !
+get_nprocs_conf !
+getaddrinfo !
 getauxval !
 getc i:F
+getcwd !
+getegid !
 getenv p:p
+geteuid !
+getgid !
+gethostbyname !
+gethostname !
+getifaddrs !
+getnameinfo !
+getpagesize !
+getpeername !
 getpid !
+getppid !
+getpriority !
+getrandom !
+getrlimit !
+getrusage !
+getsockname !
+getsockopt !
 gettid !
 gettimeofday !
+getuid !
 glActiveTexture v:u
 glAttachShader v:uu
-glBeginQuery v:uu
-glBeginTransformFeedback v:u
+glBeginQuery v:uu 3
+glBeginTransformFeedback v:u 3
 glBindAttribLocation v:uup
 glBindBuffer v:uu
-glBindBufferBase v:uuu
-glBindBufferRange v:uuull
+glBindBufferBase v:uuu 3
+glBindBufferRange v:uuull 3
 glBindFramebuffer v:uu
 glBindRenderbuffer v:uu
-glBindSampler v:uu
+glBindSampler v:uu 3
 glBindTexture v:uu
-glBindTransformFeedback v:uu
-glBindVertexArray v:u
+glBindTransformFeedback v:uu 3
+glBindVertexArray v:u 3
 glBlendColor v:ffff
 glBlendEquation v:u
 glBlendEquationSeparate v:uu
 glBlendFunc v:uu
 glBlendFuncSeparate v:uuuu
-glBlitFramebuffer v:iiiiiiiiuu
+glBlitFramebuffer v:iiiiiiiiuu 3
 glBufferData v:ulpu
 glBufferSubData v:ullp
 glCheckFramebufferStatus u:u
 glClear v:u
-glClearBufferfi v:uifi
-glClearBufferfv v:uip
-glClearBufferiv v:uip
-glClearBufferuiv v:uip
+glClearBufferfi v:uifi 3
+glClearBufferfv v:uip 3
+glClearBufferiv v:uip 3
+glClearBufferuiv v:uip 3
 glClearColor v:ffff
 glClearDepthf v:f
 glClearStencil v:i
-glClientWaitSync u:pul
+glClientWaitSync u:pul 3
 glColorMask v:uuuu
 glCompileShader v:u
 glCompressedTexImage2D v:uiuiiiip
-glCompressedTexImage3D v:uiuiiiiip
+glCompressedTexImage3D v:uiuiiiiip 3
 glCompressedTexSubImage2D v:uiiiiiuip
-glCompressedTexSubImage3D v:uiiiiiiiuip
-glCopyBufferSubData v:uulll
+glCompressedTexSubImage3D v:uiiiiiiiuip 3
+glCopyBufferSubData v:uulll 3
 glCopyTexImage2D v:uiuiiiii
 glCopyTexSubImage2D v:uiiiiiii
-glCopyTexSubImage3D v:uiiiiiiii
+glCopyTexSubImage3D v:uiiiiiiii 3
 glCreateProgram u:
 glCreateShader u:u
 glCullFace v:u
 glDeleteBuffers v:ip
 glDeleteFramebuffers v:ip
 glDeleteProgram v:u
-glDeleteQueries v:ip
+glDeleteQueries v:ip 3
 glDeleteRenderbuffers v:ip
-glDeleteSamplers v:ip
+glDeleteSamplers v:ip 3
 glDeleteShader v:u
-glDeleteSync v:p
+glDeleteSync v:p 3
 glDeleteTextures v:ip
-glDeleteTransformFeedbacks v:ip
-glDeleteVertexArrays v:ip
+glDeleteTransformFeedbacks v:ip 3
+glDeleteVertexArrays v:ip 3
 glDepthFunc v:u
 glDepthMask v:u
 glDepthRangef v:ff
@@ -253,112 +321,112 @@ glDetachShader v:uu
 glDisable v:u
 glDisableVertexAttribArray v:u
 glDrawArrays v:uii
-glDrawArraysInstanced v:uiii
-glDrawBuffers v:ip
+glDrawArraysInstanced v:uiii 3
+glDrawBuffers v:ip 3
 glDrawElements v:uiup
-glDrawElementsInstanced v:uiupi
-glDrawRangeElements v:uuuiup
+glDrawElementsInstanced v:uiupi 3
+glDrawRangeElements v:uuuiup 3
 glEnable v:u
 glEnableVertexAttribArray v:u
-glEndQuery v:u
-glEndTransformFeedback v:
-glFenceSync p:uu
+glEndQuery v:u 3
+glEndTransformFeedback v: 3
+glFenceSync p:uu 3
 glFinish v:
 glFlush v:
-glFlushMappedBufferRange v:ull
+glFlushMappedBufferRange v:ull 3
 glFramebufferRenderbuffer v:uuuu
 glFramebufferTexture2D v:uuuui
-glFramebufferTextureLayer v:uuuii
+glFramebufferTextureLayer v:uuuii 3
 glFrontFace v:u
 glGenBuffers v:ip
 glGenFramebuffers v:ip
-glGenQueries v:ip
+glGenQueries v:ip 3
 glGenRenderbuffers v:ip
-glGenSamplers v:ip
+glGenSamplers v:ip 3
 glGenTextures v:ip
-glGenTransformFeedbacks v:ip
-glGenVertexArrays v:ip
+glGenTransformFeedbacks v:ip 3
+glGenVertexArrays v:ip 3
 glGenerateMipmap v:u
 glGetActiveAttrib v:uuipppp
 glGetActiveUniform v:uuipppp
-glGetActiveUniformBlockName v:uuipp
-glGetActiveUniformBlockiv v:uuup
-glGetActiveUniformsiv v:uipup
+glGetActiveUniformBlockName v:uuipp 3
+glGetActiveUniformBlockiv v:uuup 3
+glGetActiveUniformsiv v:uipup 3
 glGetAttachedShaders v:uipp
 glGetAttribLocation i:up
 glGetBooleanv v:up
-glGetBufferParameteri64v v:uup
+glGetBufferParameteri64v v:uup 3
 glGetBufferParameteriv v:uup
 glGetError u:
 glGetFloatv v:up
-glGetFragDataLocation i:up
+glGetFragDataLocation i:up 3
 glGetFramebufferAttachmentParameteriv v:uuup
-glGetInteger64i_v v:uup
-glGetInteger64v v:up
-glGetIntegeri_v v:uup
+glGetInteger64i_v v:uup 3
+glGetInteger64v v:up 3
+glGetIntegeri_v v:uup 3
 glGetIntegerv v:up
-glGetInternalformativ v:uuuip
-glGetProgramBinary v:uippp
+glGetInternalformativ v:uuuip 3
+glGetProgramBinary v:uippp 3
 glGetProgramInfoLog v:uipp
 glGetProgramiv v:uup
-glGetQueryObjectuiv v:uup
-glGetQueryiv v:uup
+glGetQueryObjectuiv v:uup 3
+glGetQueryiv v:uup 3
 glGetRenderbufferParameteriv v:uup
-glGetSamplerParameterfv v:uup
-glGetSamplerParameteriv v:uup
+glGetSamplerParameterfv v:uup 3
+glGetSamplerParameteriv v:uup 3
 glGetShaderInfoLog v:uipp
 glGetShaderPrecisionFormat v:uupp
 glGetShaderSource v:uipp
 glGetShaderiv v:uup
 glGetString p:u
-glGetStringi p:uu
-glGetSynciv v:puipp
+glGetStringi p:uu 3
+glGetSynciv v:puipp 3
 glGetTexParameterfv v:uup
 glGetTexParameteriv v:uup
-glGetTransformFeedbackVarying v:uuipppp
-glGetUniformBlockIndex u:up
+glGetTransformFeedbackVarying v:uuipppp 3
+glGetUniformBlockIndex u:up 3
 glGetUniformLocation i:up
 glGetUniformfv v:uip
 glGetUniformiv v:uip
-glGetUniformuiv v:uip
-glGetVertexAttribIiv v:uup
-glGetVertexAttribIuiv v:uup
+glGetUniformuiv v:uip 3
+glGetVertexAttribIiv v:uup 3
+glGetVertexAttribIuiv v:uup 3
 glGetVertexAttribfv v:uup
 glGetVertexAttribiv v:uup
 glHint v:uu
-glInvalidateFramebuffer v:uip
-glInvalidateSubFramebuffer v:uipiiii
+glInvalidateFramebuffer v:uip 3
+glInvalidateSubFramebuffer v:uipiiii 3
 glIsBuffer u:u
 glIsEnabled u:u
 glIsFramebuffer u:u
 glIsProgram u:u
-glIsQuery u:u
+glIsQuery u:u 3
 glIsRenderbuffer u:u
-glIsSampler u:u
+glIsSampler u:u 3
 glIsShader u:u
-glIsSync u:p
+glIsSync u:p 3
 glIsTexture u:u
-glIsTransformFeedback u:u
-glIsVertexArray u:u
+glIsTransformFeedback u:u 3
+glIsVertexArray u:u 3
 glLineWidth v:f
 glLinkProgram v:u
-glMapBufferRange p:ullu
-glPauseTransformFeedback v:
+glMapBufferRange p:ullu 3
+glPauseTransformFeedback v: 3
 glPixelStorei v:ui
 glPolygonOffset v:ff
-glProgramBinary v:uupi
-glProgramParameteri v:uui
-glReadBuffer v:u
+glProgramBinary v:uupi 3
+glProgramParameteri v:uui 3
+glReadBuffer v:u 3
 glReadPixels v:iiiiuup
 glReleaseShaderCompiler v:
 glRenderbufferStorage v:uuii
-glRenderbufferStorageMultisample v:uiuii
-glResumeTransformFeedback v:
+glRenderbufferStorageMultisample v:uiuii 3
+glResumeTransformFeedback v: 3
 glSampleCoverage v:fu
-glSamplerParameterf v:uuf
-glSamplerParameterfv v:uup
-glSamplerParameteri v:uui
-glSamplerParameteriv v:uup
+glSamplerParameterf v:uuf 3
+glSamplerParameterfv v:uup 3
+glSamplerParameteri v:uui 3
+glSamplerParameteriv v:uup 3
 glScissor v:iiii
 glShaderBinary v:ipupi
 glShaderSource !
@@ -369,50 +437,50 @@ glStencilMaskSeparate v:uu
 glStencilOp v:uuu
 glStencilOpSeparate v:uuuu
 glTexImage2D v:uiiiiiuup
-glTexImage3D v:uiiiiiiuup
+glTexImage3D v:uiiiiiiuup 3
 glTexParameterf v:uuf
 glTexParameterfv v:uup
 glTexParameteri v:uui
 glTexParameteriv v:uup
-glTexStorage2D v:uiuii
-glTexStorage3D v:uiuiii
+glTexStorage2D v:uiuii 3
+glTexStorage3D v:uiuiii 3
 glTexSubImage2D v:uiiiiiuup
-glTexSubImage3D v:uiiiiiiiuup
+glTexSubImage3D v:uiiiiiiiuup 3
 glUniform1f v:if
 glUniform1fv v:iip
 glUniform1i v:ii
 glUniform1iv v:iip
-glUniform1ui v:iu
-glUniform1uiv v:iip
+glUniform1ui v:iu 3
+glUniform1uiv v:iip 3
 glUniform2f v:iff
 glUniform2fv v:iip
 glUniform2i v:iii
 glUniform2iv v:iip
-glUniform2ui v:iuu
-glUniform2uiv v:iip
+glUniform2ui v:iuu 3
+glUniform2uiv v:iip 3
 glUniform3f v:ifff
 glUniform3fv v:iip
 glUniform3i v:iiii
 glUniform3iv v:iip
-glUniform3ui v:iuuu
-glUniform3uiv v:iip
+glUniform3ui v:iuuu 3
+glUniform3uiv v:iip 3
 glUniform4f v:iffff
 glUniform4fv v:iip
 glUniform4i v:iiiii
 glUniform4iv v:iip
-glUniform4ui v:iuuuu
-glUniform4uiv v:iip
-glUniformBlockBinding v:uuu
+glUniform4ui v:iuuuu 3
+glUniform4uiv v:iip 3
+glUniformBlockBinding v:uuu 3
 glUniformMatrix2fv v:iiup
-glUniformMatrix2x3fv v:iiup
-glUniformMatrix2x4fv v:iiup
+glUniformMatrix2x3fv v:iiup 3
+glUniformMatrix2x4fv v:iiup 3
 glUniformMatrix3fv v:iiup
-glUniformMatrix3x2fv v:iiup
-glUniformMatrix3x4fv v:iiup
+glUniformMatrix3x2fv v:iiup 3
+glUniformMatrix3x4fv v:iiup 3
 glUniformMatrix4fv v:iiup
-glUniformMatrix4x2fv v:iiup
-glUniformMatrix4x3fv v:iiup
-glUnmapBuffer u:u
+glUniformMatrix4x2fv v:iiup 3
+glUniformMatrix4x3fv v:iiup 3
+glUnmapBuffer u:u 3
 glUseProgram v:u
 glValidateProgram v:u
 glVertexAttrib1f v:uf
@@ -423,19 +491,26 @@ glVertexAttrib3f v:ufff
 glVertexAttrib3fv v:up
 glVertexAttrib4f v:uffff
 glVertexAttrib4fv v:up
-glVertexAttribDivisor v:uu
-glVertexAttribI4i v:uiiii
-glVertexAttribI4iv v:up
-glVertexAttribI4ui v:uuuuu
-glVertexAttribI4uiv v:up
-glVertexAttribIPointer v:uiuip
+glVertexAttribDivisor v:uu 3
+glVertexAttribI4i v:uiiii 3
+glVertexAttribI4iv v:up 3
+glVertexAttribI4ui v:uuuuu 3
+glVertexAttribI4uiv v:up 3
+glVertexAttribIPointer v:uiuip 3
 glVertexAttribPointer v:uiuuip
 glViewport v:iiii
-glWaitSync v:pul
+glWaitSync v:pul 3
+gmtime !
+gmtime_r !
 hypot d:dd
 hypotf f:ff
+inotify_add_watch !
+inotify_init !
+inotify_rm_watch !
+ioctl !
 isalnum i:i
 isalpha i:i
+isatty !
 iscntrl i:i
 isdigit i:i
 isgraph i:i
@@ -444,14 +519,29 @@ isprint i:i
 ispunct i:i
 isspace i:i
 isupper i:i
+iswalnum i:i
+iswalpha i:i
+iswcntrl i:i
+iswdigit i:i
+iswlower i:i
+iswprint i:i
+iswpunct i:i
+iswspace i:i
+iswupper i:i
+iswxdigit i:i
 isxdigit i:i
+kill !
 labs l:l
 ldexp d:di
 ldexpf f:fi
 lgamma d:d
+listen !
 llabs l:l
 llround l:d
 llroundf l:f
+localeconv !
+localtime !
+localtime_r !
 log d:d
 log10 d:d
 log10f f:f
@@ -466,79 +556,197 @@ lrint l:d
 lrintf l:f
 lround l:d
 lroundf l:f
+lseek !
+lseek64 !
+lstat !
+lstat64 !
+madvise !
 malloc p:z
+malloc_usable_size !
+mbrlen !
+mbrtowc !
+mbsnrtowcs !
+mbsrtowcs !
+mbstowcs !
+mbtowc !
 memalign p:zz
 memchr p:piz
 memcmp i:ppz
 memcpy p:ppz
 memmove p:ppz
 memset p:piz
+mincore !
 mkdir i:pi
+mkdirat !
+mktime !
+mlock !
+mmap !
+mmap64 !
 modf d:dp
 modff f:fp
+mprotect !
+msync !
+munlock !
+munmap !
 nanosleep !
 nearbyint d:d
 nearbyintf f:f
+newlocale !
+open !
+open64 !
+openat !
+openat64 !
+opendir !
+pipe !
+pipe2 !
+poll !
 posix_memalign !
 pow d:dd
 powf f:ff
+prctl !
+pread !
+pread64 !
 printf !
+pthread_atfork !
 pthread_attr_destroy !
+pthread_attr_getdetachstate !
+pthread_attr_getguardsize !
+pthread_attr_getschedparam !
+pthread_attr_getstack !
+pthread_attr_getstacksize !
 pthread_attr_init !
 pthread_attr_setdetachstate !
+pthread_attr_setguardsize !
+pthread_attr_setinheritsched !
+pthread_attr_setschedparam !
+pthread_attr_setschedpolicy !
+pthread_attr_setscope !
+pthread_attr_setstack !
 pthread_attr_setstacksize !
 pthread_cond_broadcast !
+pthread_cond_clockwait !
 pthread_cond_destroy !
 pthread_cond_init !
 pthread_cond_signal !
 pthread_cond_timedwait !
+pthread_cond_timedwait_monotonic_np !
+pthread_cond_timedwait_relative_np !
 pthread_cond_wait !
+pthread_condattr_destroy !
+pthread_condattr_init !
+pthread_condattr_setclock !
+pthread_condattr_setpshared !
 pthread_create !
 pthread_detach !
 pthread_equal !
+pthread_exit !
+pthread_getattr_np !
+pthread_getname_np !
+pthread_getschedparam !
 pthread_getspecific !
+pthread_gettid_np !
 pthread_join !
 pthread_key_create !
 pthread_key_delete !
+pthread_kill !
 pthread_mutex_destroy !
 pthread_mutex_init !
 pthread_mutex_lock !
+pthread_mutex_timedlock !
 pthread_mutex_trylock !
 pthread_mutex_unlock !
 pthread_mutexattr_destroy !
+pthread_mutexattr_gettype !
 pthread_mutexattr_init !
+pthread_mutexattr_setprotocol !
+pthread_mutexattr_setpshared !
 pthread_mutexattr_settype !
 pthread_once !
 pthread_rwlock_destroy !
 pthread_rwlock_init !
 pthread_rwlock_rdlock !
+pthread_rwlock_tryrdlock !
+pthread_rwlock_trywrlock !
 pthread_rwlock_unlock !
 pthread_rwlock_wrlock !
+pthread_rwlockattr_destroy !
+pthread_rwlockattr_init !
 pthread_self !
 pthread_setname_np !
+pthread_setschedparam !
+pthread_setschedprio !
 pthread_setspecific !
+pthread_sigmask !
 putc i:iF
 putchar i:i
 puts i:p
+pwrite !
+pwrite64 !
 qsort !
+raise !
 rand i:
 random l:
+read !
+readdir !
+readdir64 !
+readlink !
+readv !
 realloc p:pz
+realpath !
+recv !
+recvfrom !
+recvmsg !
 remainder d:dd
 remainderf f:ff
 remove i:p
 rename i:pp
+renameat !
 rewind v:F
+rewinddir !
 rint d:d
 rintf f:f
+rmdir !
 round d:d
 roundf f:f
 scalbn d:di
 scalbnf f:fi
+sched_get_priority_max !
+sched_get_priority_min !
+sched_getaffinity !
+sched_getcpu !
+sched_setaffinity !
+sched_setscheduler !
 sched_yield !
+select !
+sem_destroy !
+sem_getvalue !
+sem_init !
+sem_post !
+sem_timedwait !
+sem_trywait !
+sem_wait !
+send !
+sendmsg !
+sendto !
+setenv !
 setjmp !
+setlocale !
+setpriority !
+setrlimit !
+setsockopt !
+shutdown !
 sigaction !
+sigaddset !
+sigaltstack !
+sigdelset !
+sigemptyset !
+sigfillset !
+sigismember !
+siglongjmp !
 signal !
+sigprocmask !
+sigsetjmp !
+sigsuspend !
 sin d:d
 sincos !
 sincosf !
@@ -548,6 +756,8 @@ sinhf f:f
 slCreateEngine !
 sleep !
 snprintf !
+socket !
+socketpair !
 sprintf !
 sqrt d:d
 sqrtf f:f
@@ -555,6 +765,14 @@ srand v:u
 srand48 v:l
 srandom v:u
 sscanf !
+stat !
+stat64 !
+statfs !
+statfs64 !
+statvfs !
+stderr =
+stdin =
+stdout =
 stpcpy p:pp
 strcasecmp i:pp
 strcat p:pp
@@ -565,6 +783,9 @@ strcpy p:pp
 strcspn z:pp
 strdup p:p
 strerror p:i
+strerror_r !
+strftime !
+strftime_l !
 strlcat !
 strlcpy !
 strlen z:p
@@ -578,30 +799,75 @@ strrchr p:pi
 strspn z:pp
 strstr p:pp
 strtod !
+strtod_l !
 strtof !
+strtof_l !
 strtok p:pp
 strtok_r !
 strtol !
 strtoll !
+strtoll_l !
 strtoul !
 strtoull !
+strtoull_l !
+syscall !
 sysconf !
+system !
 tan d:d
 tanf f:f
 tanh d:d
 tanhf f:f
 tgamma d:d
 time !
+timegm !
+times !
 tolower i:i
 toupper i:i
+towlower i:i
+towupper i:i
 trunc d:d
 truncf f:f
+tzset !
+umask !
+uname !
 ungetc i:iF
 unlink i:p
+unlinkat !
+unsetenv !
+uselocale !
 usleep !
+utime !
+utimes !
 vasprintf !
 vfprintf !
 vprintf !
 vsnprintf !
 vsprintf !
 vsscanf !
+wcrtomb !
+wcscat p:pp
+wcschr p:pi
+wcscmp i:pp
+wcscpy p:pp
+wcslen z:p
+wcsncmp i:ppz
+wcsncpy p:ppz
+wcsnrtombs !
+wcsrchr p:pi
+wcsrtombs !
+wcsstr p:pp
+wcstod !
+wcstof !
+wcstol !
+wcstoll !
+wcstombs !
+wcstoul !
+wcstoull !
+wctob !
+wmemchr p:piz
+wmemcmp i:ppz
+wmemcpy p:ppz
+wmemmove p:ppz
+wmemset p:piz
+write !
+writev !
