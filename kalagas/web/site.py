@@ -4,9 +4,11 @@ from __future__ import annotations
 import http.server
 import json
 import mimetypes
+import posixpath
 import re
 from functools import partial
 from pathlib import Path
+from urllib.parse import unquote
 
 from .. import KalagasError
 from ..package import human
@@ -94,11 +96,9 @@ def audit(folder) -> dict:
                 if url.startswith("/"):
                     add("error", rel, f"{url} starts with /, which breaks on GitHub project pages. Use a relative path")
                     continue
-                target = (p.parent / url).resolve()
-                if not target.is_relative_to(folder.resolve()) or target.is_dir():
-                    continue
-                want = target.relative_to(folder.resolve()).as_posix()
-                if want in names or want in chunked or "{{" in url:
+                # Work on the text of the path. Asking Windows or macOS would hide wrong letter case.
+                want = posixpath.normpath(posixpath.join(posixpath.dirname(rel), unquote(url)))
+                if want.startswith("..") or want in names or want in chunked or "{{" in url or (folder / want).is_dir():
                     continue
                 real = lower.get(want.lower())
                 add("error", rel, f"{url} should be spelled {real}; web servers are case-sensitive" if real

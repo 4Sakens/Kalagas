@@ -1,6 +1,6 @@
 # What has been tested
 
-Checked on Linux in December 2026.
+Checked in December 2026. The automated tests run on Linux, Windows and macOS; everything else below was run on Linux.
 
 | Part | State |
 | --- | --- |
@@ -18,7 +18,7 @@ These stages are written from each tool's documentation or source code and still
 - JADX, APKEditor (split packages), uber-apk-signer
 - AssetRipper, Cpp2IL, Il2CppInspectorRedux, Godot RE Tools, UndertaleModTool, hermes-dec
 - The Unity, Godot, libGDX and Java web starters, which need those editors or Gradle
-- Windows and macOS
+- Decompiling and rebuilding on Windows and macOS
 - A real iPad, and any full commercial game
 
 The `Tools` workflow in GitHub Actions is written to run JADX, APKEditor and uber-apk-signer on all three systems. It only starts by hand, from the Actions tab, and has not been run yet.
